@@ -64,3 +64,34 @@ export async function getChains(): Promise<Chain[]> {
   const [rows] = await pool.query('SELECT * FROM chains WHERE is_active = 1 ORDER BY base_price ASC, id ASC');
   return rows as Chain[];
 }
+
+export type HeroVideo = { id: number; url: string; sort_order: number; is_active: number };
+export type SiteSettings = Record<string, string>;
+
+export async function getHeroVideos(includeInactive = false): Promise<HeroVideo[]> {
+  const where = includeInactive ? '' : 'WHERE is_active = 1';
+  const [rows] = await pool.query(
+    `SELECT id, url, sort_order, is_active FROM hero_videos ${where} ORDER BY sort_order ASC, id ASC`
+  );
+  return rows as HeroVideo[];
+}
+
+export async function getSiteSettings(): Promise<SiteSettings> {
+  const [rows] = await pool.query('SELECT setting_key, setting_value FROM site_settings');
+  return Object.fromEntries(
+    (rows as { setting_key: string; setting_value: string }[]).map(row => [row.setting_key, row.setting_value])
+  );
+}
+
+export async function getLatestProducts(limit = 8): Promise<Product[]> {
+  const safeLimit = Math.max(1, Math.min(24, Math.floor(limit)));
+  const [rows] = await pool.query(
+    `SELECT p.*, c.name AS category_name, c.slug AS category_slug
+     FROM products p
+     LEFT JOIN categories c ON p.category_id = c.id
+     WHERE p.is_active = 1
+     ORDER BY p.created_at DESC, p.id DESC
+     LIMIT ${safeLimit}`
+  );
+  return rows as Product[];
+}

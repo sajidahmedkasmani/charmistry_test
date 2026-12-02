@@ -26,6 +26,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin/chains" className="block px-3 py-2 rounded-lg hover:bg-white/10">Chains</Link>
           <Link href="/admin/charms" className="block px-3 py-2 rounded-lg hover:bg-white/10">Charms</Link>
           <Link href="/admin/products" className="block px-3 py-2 rounded-lg hover:bg-white/10">Products</Link>
+          <Link href="/admin/homepage" className="block px-3 py-2 rounded-lg hover:bg-white/10">Homepage</Link>
+          <Link href="/admin/subscribers" className="block px-3 py-2 rounded-lg hover:bg-white/10">Subscribers</Link>
           {user.role === 'super_admin' && (
             <Link href="/admin/users" className="block px-3 py-2 rounded-lg hover:bg-white/10">Users</Link>
           )}

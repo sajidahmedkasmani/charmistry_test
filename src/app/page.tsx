@@ -4,63 +4,39 @@ import {
   ArrowRight,
   ShieldCheck,
   Gift,
-  Truck,
-  Heart,
   Star,
-  Ruler,
   ChevronDown,
-  Gem,
+  Headphones,
+  Clock3,
+  PackageCheck,
 } from 'lucide-react';
-import { getCategories, getChains, getCharms, getProducts } from '@/lib/data';
-import { formatPKR, BRACELET_SIZES } from '@/lib/bracelet-config';
+import { getCategories, getChains, getCharms, getProducts, getLatestProducts, getHeroVideos, getSiteSettings } from '@/lib/data';
+import { formatPKR } from '@/lib/bracelet-config';
 import { BraceletPreview } from '@/components/CharmBar/BraceletPreview';
-import { CharmSvg } from '@/lib/charms-svg';
 import ProductVisual from '@/components/ProductVisual';
 import AddToCartButton from '@/components/AddToCartButton';
+import HeroVideoPlayer from '@/components/HeroVideoPlayer';
+import NewsletterForm from '@/components/NewsletterForm';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [featured, allProducts, categories, chains, charms] = await Promise.all([
-    getProducts({ featured: true }),
+  const [featured, allProducts, categories, chains, charms, heroVideos, siteSettings] = await Promise.all([
+    getLatestProducts(8),
     getProducts(),
     getCategories(),
     getChains(),
     getCharms(),
+    getHeroVideos(false),
+    getSiteSettings(),
   ]);
 
   const heroChain = chains.find(c => c.design_style === 'paperclip') ?? chains[0];
-  const silverChain = chains.find(c => c.color_name.toLowerCase().includes('silver')) ?? chains[1] ?? chains[0];
-  const pearlChain = chains.find(c => c.design_style === 'beaded') ?? chains[2] ?? chains[0];
 
   const categoryCounts = new Map<number, number>();
   for (const p of allProducts) {
     if (p.category_id) categoryCounts.set(p.category_id, (categoryCounts.get(p.category_id) ?? 0) + 1);
   }
-
-  const lookbookRecipes = [
-    {
-      title: 'The Coquette Edit',
-      subtitle: 'Sweet cherries, satin bow & ruby heart on 18K gold links',
-      chain: heroChain,
-      size: 'M' as const,
-      charms: ['cherry', 'bow', 'pearl', 'heart'],
-    },
-    {
-      title: 'Celestial Midnight',
-      subtitle: 'Crescent moon, north star & butterfly on cool sterling silver',
-      chain: silverChain,
-      size: 'S' as const,
-      charms: ['moon', 'star', 'fly', 'snow', 'lock'],
-    },
-    {
-      title: 'Lustre & Luck',
-      subtitle: 'Freshwater pearls paired with golden clover, flower & initial',
-      chain: pearlChain,
-      size: 'L' as const,
-      charms: ['clover', 'flower', 'a', 'pearl'],
-    },
-  ];
 
   const testimonials = [
     {
@@ -159,9 +135,9 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Hero Interactive Visual Showcase */}
+          {/* Hero media: admin-managed video sequence, with the original bracelet visual as fallback. */}
           <div className="relative">
-            <div className="rounded-[32px] border border-[#e5d4c3] bg-white p-5 sm:p-6 shadow-[0_32px_70px_-28px_rgba(45,15,24,0.28)]">
+            {heroVideos.length > 0 ? <HeroVideoPlayer videos={heroVideos} /> : <div className="rounded-[32px] border border-[#e5d4c3] bg-white p-5 sm:p-6 shadow-[0_32px_70px_-28px_rgba(45,15,24,0.28)]">
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#9b6c2c]">
@@ -205,7 +181,7 @@ export default async function HomePage() {
                   Open Studio →
                 </Link>
               </div>
-            </div>
+            </div>}
 
             {/* Floating Velvet Box Card */}
             <div className="hidden sm:flex float-slow absolute -bottom-5 -left-6 items-center gap-3 rounded-2xl border border-[#e6d5c4] bg-white/95 backdrop-blur-md px-4 py-3 shadow-xl">
@@ -220,22 +196,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* ================= 2. LUXURY MARQUEE STRIP ================= */}
-      <div className="bg-[#231115] text-[#f7dca1] py-3 border-y border-[#3b1e25] overflow-hidden">
-        <div className="luxury-marquee text-xs font-bold tracking-[0.26em] uppercase">
-          {[0, 1].map(loop => (
-            <div key={loop} className="flex items-center gap-8 pr-8">
-              <span>✦ 18K GOLD PLATED</span>
-              <span>✦ WATERPROOF &amp; TARNISH-RESISTANT</span>
-              <span>✦ DYNAMIC CHAIN DESIGNS</span>
-              <span>✦ SIZES S · M · L</span>
-              <span>✦ HAND-ASSEMBLED CHARM BAR</span>
-              <span>✦ CASH ON DELIVERY NATIONWIDE</span>
-            </div>
-          ))}
-        </div>
-      </div>
 
       {/* ================= 3. SHOP BY CATEGORY ================= */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
@@ -312,10 +272,10 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
               <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#9b6c2c]">
-                Most Loved Pieces
+                Fresh From The Studio
               </span>
               <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#231115] mt-1">
-                Featured Collection
+                Latest Arrivals
               </h2>
             </div>
             <Link
@@ -326,11 +286,11 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+          <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">
             {featured.map(p => (
               <div
                 key={p.id}
-                className="group rounded-3xl border border-[#e7d8c9] bg-white p-3.5 shadow-sm hover:-translate-y-1 hover:shadow-xl transition-all flex flex-col"
+                className="group flex w-[76vw] max-w-[280px] shrink-0 snap-start flex-col rounded-3xl border border-[#e7d8c9] bg-white p-3.5 shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl"
               >
                 <Link href={`/products/${p.slug}`} className="block aspect-square rounded-2xl overflow-hidden">
                   <ProductVisual product={p} />
@@ -358,241 +318,67 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ================= 5. HOW THE CHARM BAR WORKS (DYNAMIC CHAINS + SIZES) ================= */}
-      <section id="how-it-works" className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#9b6c2c]">
-            3 Steps to Bespoke
-          </span>
-          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#231115] mt-2">
-            Craft Your Signature Bracelet
-          </h2>
-          <p className="text-sm sm:text-base text-[#664e53] mt-3">
-            Every chain, finish, and charm in our studio is live-synced with our workshop inventory.
-          </p>
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-3">
-          {/* Step 1: Dynamic Chains */}
-          <div className="rounded-3xl border border-[#e7d8c9] bg-white p-6 shadow-sm flex flex-col justify-between">
-            <div>
-              <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#6d172b] text-[#f7dca1] text-xs font-bold">
-                01
-              </span>
-              <h3 className="font-serif text-2xl font-bold text-[#231115] mt-4">
-                Choose Chain Color &amp; Design
-              </h3>
-              <p className="text-xs text-[#664e53] mt-1.5 leading-relaxed">
-                Select from gold-plated paperclip, sterling silver curb, rose gold, pearl &amp; gold, or obsidian links.
-              </p>
-
-              <div className="mt-4 space-y-2">
-                {chains.slice(0, 4).map(ch => (
-                  <Link
-                    key={ch.id}
-                    href={`/charm-bar?chain=${ch.id}`}
-                    className="flex items-center justify-between rounded-2xl border border-[#efe2d5] bg-[#fcf8f3] px-3 py-2 hover:border-[#6d172b] transition"
-                  >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className="w-4 h-4 rounded-full border border-black/15 shrink-0"
-                        style={{ backgroundColor: ch.color_hex }}
-                      />
-                      <span className="text-xs font-semibold text-[#231115] truncate">
-                        {ch.name} · {ch.color_name}
-                      </span>
-                    </span>
-                    <span className="text-[11px] font-bold text-[#6d172b] shrink-0">
-                      {formatPKR(Number(ch.base_price) + Number(ch.extra_price))}
-                    </span>
-                  </Link>
-                ))}
-              </div>
+      {/* ================= 5. CUSTOM BRACELET FEATURE ================= */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24">
+        <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <div className="max-w-xl">
+            <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#9b6c2c]">A little piece of you</span>
+            <h2 className="mt-3 font-serif text-4xl font-bold leading-tight text-[#231115] sm:text-5xl">
+              Not just jewellery. <span className="italic text-[#6d172b]">Your kind of story.</span>
+            </h2>
+            <p className="mt-5 text-sm leading-7 text-[#664e53] sm:text-base">
+              Start with a chain you love, choose your finish, then add the charms that mean something to you. Build a bracelet that feels personal from the very first detail.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link href="/charm-bar" className="inline-flex items-center gap-2 rounded-full bg-[#6d172b] px-7 py-3.5 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#521020]">
+                Create Your Bracelet <ArrowRight className="h-4 w-4" />
+              </Link>
+              <span className="text-xs text-[#806b6d]">Your design, your way.</span>
             </div>
-            <Link href="/charm-bar" className="mt-5 text-xs font-bold text-[#6d172b] hover:underline">
-              Explore all {chains.length} chains →
-            </Link>
           </div>
-
-          {/* Step 2: S / M / L Sizing */}
-          <div className="rounded-3xl border border-[#e7d8c9] bg-white p-6 shadow-sm flex flex-col justify-between">
-            <div>
-              <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#6d172b] text-[#f7dca1] text-xs font-bold">
-                02
-              </span>
-              <h3 className="font-serif text-2xl font-bold text-[#231115] mt-4">
-                Pick Your Wrist Size (S, M, L)
-              </h3>
-              <p className="text-xs text-[#664e53] mt-1.5 leading-relaxed">
-                Tailored comfort with a 2 cm extender chain so your custom piece drapes effortlessly.
-              </p>
-
-              <div className="mt-4 space-y-2.5">
-                {(['S', 'M', 'L'] as const).map(code => {
-                  const s = BRACELET_SIZES[code];
-                  return (
-                    <div
-                      key={code}
-                      className="flex items-center justify-between rounded-2xl border border-[#efe2d5] bg-[#fcf8f3] px-3.5 py-2.5"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="w-8 h-8 rounded-full bg-[#231115] text-[#f7dca1] text-xs font-black grid place-items-center">
-                          {s.code}
-                        </span>
-                        <div>
-                          <div className="text-xs font-bold text-[#231115]">{s.label} · {s.cm}</div>
-                          <div className="text-[11px] text-[#6f575c]">{s.wrist}</div>
-                        </div>
-                      </div>
-                      <Ruler className="w-4 h-4 text-[#b58b4c]" />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-            <Link href="/charm-bar" className="mt-5 text-xs font-bold text-[#6d172b] hover:underline">
-              Try live size preview →
-            </Link>
-          </div>
-
-          {/* Step 3: Curate Charms */}
-          <div className="rounded-3xl border border-[#e7d8c9] bg-white p-6 shadow-sm flex flex-col justify-between">
-            <div>
-              <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#6d172b] text-[#f7dca1] text-xs font-bold">
-                03
-              </span>
-              <h3 className="font-serif text-2xl font-bold text-[#231115] mt-4">
-                Place Up to 9 Charms
-              </h3>
-              <p className="text-xs text-[#664e53] mt-1.5 leading-relaxed">
-                Drag, rearrange, and preview your exact charm sequence — we assemble it identically for your order.
-              </p>
-
-              <div className="mt-4 grid grid-cols-4 gap-2">
-                {charms.slice(0, 8).map(ch => (
-                  <div
-                    key={ch.id}
-                    className="rounded-2xl border border-[#efe2d5] bg-[#fcf8f3] p-2 flex flex-col items-center"
-                    title={ch.name}
-                  >
-                    <span className="text-2xl leading-none">
-                      <CharmSvg id={ch.svg_key} emoji={ch.emoji} />
-                    </span>
-                    <span className="text-[10px] font-semibold text-[#3d2329] mt-1 truncate max-w-full">
-                      {ch.name}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <Link
-              href="/charm-bar"
-              className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-[#6d172b] py-3 text-xs font-bold text-white hover:bg-[#521020] transition"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#f7dca1]" /> Start Designing Now
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ================= 6. CURATED LOOKBOOK ================= */}
-      <section id="lookbook" className="bg-[#231115] text-white py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#e7c98f]">
-                Atelier Lookbook
-              </span>
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold mt-1">
-                Curated Charm Combinations
-              </h2>
-            </div>
-            <Link
-              href="/charm-bar"
-              className="rounded-full bg-[#e7c98f] px-5 py-2.5 text-xs font-bold text-[#231115] hover:bg-[#f2dca9] transition"
-            >
-              Create Your Own →
-            </Link>
-          </div>
-
-          <div className="grid gap-6 md:grid-cols-3">
-            {lookbookRecipes.map(rec => (
-              <div
-                key={rec.title}
-                className="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm flex flex-col justify-between"
-              >
-                <div>
-                  <BraceletPreview
-                    colorHex={rec.chain?.color_hex || '#d4af37'}
-                    designStyle={rec.chain?.design_style || 'cable'}
-                    size={rec.size}
-                    charmKeys={rec.charms}
-                    compact
-                  />
-                  <h3 className="font-serif text-2xl font-bold text-white mt-4">{rec.title}</h3>
-                  <p className="text-xs text-white/70 mt-1 leading-relaxed">{rec.subtitle}</p>
+          <div className="relative mx-auto w-full max-w-xl">
+            <div className="absolute -inset-4 rounded-[34px] bg-[#ead8c5]" />
+            <div className="relative overflow-hidden rounded-[28px] bg-white p-3 shadow-[0_24px_60px_-30px_rgba(45,15,24,0.35)]">
+              {siteSettings.customize_image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={siteSettings.customize_image} alt="Custom charm bracelet inspiration" className="aspect-[5/4] w-full rounded-[20px] object-cover" />
+              ) : (
+                <div className="rounded-[20px] bg-[#faf3eb] p-4 sm:p-7">
+                  <BraceletPreview colorHex={heroChain?.color_hex || '#d4af37'} designStyle={heroChain?.design_style || 'paperclip'} size="M" charmKeys={['cherry', 'bow', 'pearl', 'heart', 'star']} />
                 </div>
-                <Link
-                  href={rec.chain ? `/charm-bar?chain=${rec.chain.id}` : '/charm-bar'}
-                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#e7c98f] hover:underline"
-                >
-                  Customize this chain <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            ))}
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ================= 7. QUALITY & CRAFT PROMISE ================= */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* ================= 6. SERVICE PROMISES ================= */}
+      <section className="border-y border-[#e7d8c8] bg-[#f4ece2] py-10">
+        <div className="mx-auto grid max-w-7xl gap-7 px-4 sm:px-6 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            {
-              icon: ShieldCheck,
-              title: 'Tarnish-Resistant Finish',
-              desc: 'High-grade electroplating engineered to resist daily moisture and keep its luster.',
-            },
-            {
-              icon: Heart,
-              title: 'Skin-Friendly & Nickel-Free',
-              desc: 'Lightweight, smooth-edged chains and clasps safe for sensitive skin all day.',
-            },
-            {
-              icon: Gem,
-              title: 'Exact Custom Assembly',
-              desc: 'Every charm is hand-linked with secure jump rings in the exact layout you previewed.',
-            },
-            {
-              icon: Truck,
-              title: 'Fast Nationwide COD',
-              desc: 'Dispatched from our atelier in velvet gift packaging with Cash on Delivery.',
-            },
-          ].map(card => (
-            <div
-              key={card.title}
-              className="rounded-3xl border border-[#e8d9cb] bg-white p-6 shadow-sm"
-            >
-              <div className="w-11 h-11 rounded-2xl bg-[#faf2e8] text-[#6d172b] grid place-items-center mb-4">
-                <card.icon className="w-5 h-5" />
-              </div>
-              <h3 className="font-serif text-xl font-bold text-[#231115]">{card.title}</h3>
-              <p className="text-xs text-[#664e53] mt-1.5 leading-relaxed">{card.desc}</p>
+            { icon: Headphones, title: '24/7 Customer Support', desc: 'Help with orders, sizing and custom bracelet designs whenever you need it.' },
+            { icon: Clock3, title: 'Quick Dispatch', desc: 'Most ready-to-ship orders leave our studio within 24–48 hours.' },
+            { icon: PackageCheck, title: 'Delivery Across Pakistan', desc: 'Carefully packed and delivered in around 2–4 working days.' },
+            { icon: ShieldCheck, title: 'Made With Care', desc: 'Every piece is checked and packed before it leaves our hands.' },
+          ].map(item => (
+            <div key={item.title} className="flex items-start gap-3">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-[#6d172b]"><item.icon className="h-5 w-5" /></span>
+              <div><h3 className="font-serif text-lg font-bold text-[#231115]">{item.title}</h3><p className="mt-1 text-xs leading-relaxed text-[#664e53]">{item.desc}</p></div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* ================= 8. REVIEWS & FAQ ================= */}
+      {/* ================= 7. CUSTOMER REVIEWS & FAQ ================= */}
       <section className="bg-[#f4ece2] border-t border-[#e7d8c8] py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 grid gap-12 lg:grid-cols-2">
           {/* Reviews */}
           <div>
             <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#9b6c2c]">
-              Community Love
+              Kind Words From Our Customers
             </span>
             <h2 className="font-serif text-3xl font-bold text-[#231115] mt-1 mb-6">
-              Worn &amp; Adored
+              A little love, shared
             </h2>
             <div className="space-y-4">
               {testimonials.map(t => (
@@ -637,6 +423,18 @@ export default async function HomePage() {
               ))}
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ================= 8. NEWSLETTER ================= */}
+      <section className="bg-[#faf7f2] px-4 py-16 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 rounded-[28px] border border-[#e7d8c8] bg-white px-6 py-9 shadow-sm sm:px-10 lg:flex-row lg:items-center">
+          <div className="max-w-xl">
+            <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#9b6c2c]">A note from our studio</span>
+            <h2 className="mt-2 font-serif text-3xl font-bold text-[#231115] sm:text-4xl">Good things, in your inbox.</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#664e53]">Be first to hear about new drops, thoughtful little offers and fresh ways to style your favourites.</p>
+          </div>
+          <NewsletterForm />
         </div>
       </section>
     </div>
