@@ -3,13 +3,14 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ShoppingBag, Menu, X } from 'lucide-react';
+import { ShoppingBag, Menu, X, Sparkle } from 'lucide-react';
 
 const NAV = [
-  { href: '/products', label: 'Shop all' },
-  { href: '/#new', label: 'New arrivals' },
-  { href: '/charm-bar', label: 'Customize' },
-  { href: '/#faq', label: 'FAQs' },
+  { href: '/', label: 'Home' },
+  { href: '/products', label: 'Shop' },
+  { href: '/about-us', label: 'About us' },
+  { href: '/contact-us', label: 'Contact us' },
+  // { href: '/#faq', label: 'FAQs' },
 ];
 
 export default function StoreHeader() {
@@ -35,15 +36,16 @@ export default function StoreHeader() {
 
   return (
     <header className="sticky top-0 z-40">
-      <div className="bg-ink px-4 py-2 text-center text-xs text-gilt">
-        Free velvet gift box on every custom bracelet
+      <div className="bg-ink px-4 py-2 text-center text-xs text-white">
+        Best Artificial Jewelry in Pakistan now
         <span className="hidden sm:inline"> &nbsp;|&nbsp; Cash on delivery across Pakistan</span>
       </div>
 
       <div className="border-b border-sand bg-pearl/95 backdrop-blur-xl">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" className="font-serif text-[26px] font-semibold leading-none tracking-tight text-ink">
-            Charm &amp; Chain
+            Charmistry 
+            {/* <span className="text-xs">Handmade jewelry</span> */}
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-9 text-sm font-medium text-ink/75 md:flex">
@@ -67,12 +69,20 @@ export default function StoreHeader() {
               aria-label={`Shopping bag, ${cartCount} item${cartCount === 1 ? '' : 's'}`}
             >
               <ShoppingBag className="h-4 w-4" />
-              <span>Bag</span>
+              <span>Basket</span>
               {cartCount > 0 && (
                 <span className="grid h-5 min-w-5 place-items-center rounded-full bg-wine px-1 text-[11px] font-bold leading-none text-white">
                   {cartCount}
                 </span>
               )}
+            </Link>
+            <Link
+              href="/customize"
+              className="bg-gilt relative inline-flex items-center gap-2 rounded-full border border-ink/20 px-4 py-2 text-sm font-semibold text-ink transition hover:border-wine hover:text-wine"
+              aria-label={`Shopping bag, ${cartCount} item${cartCount === 1 ? '' : 's'}`}
+            >
+              <Sparkle className="h-4 w-4 shrink-0 text-wine" />
+              <span>Customize yours</span>
             </Link>
             <button
               type="button"

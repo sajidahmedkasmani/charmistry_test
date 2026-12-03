@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import StorefrontShell from '@/components/StorefrontShell';
 import StoreFooter from '@/components/StoreFooter';
+import { SITE } from '@/lib/site-config';
 
 const displayFont = Cormorant_Garamond({
   subsets: ['latin'],
@@ -17,7 +18,8 @@ const bodyFont = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Charm & Chain — Luxury Artificial Jewelry & Custom Charm Bar',
+  // title: 'Charm & Chain — Luxury Artificial Jewelry & Custom Charm Bar',
+  title: SITE.name,
   description:
     'Tarnish-resistant 18K gold plated jewelry, necklaces, anklets, and an interactive Charm Bar to build your custom bracelet.',
 };

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Check, Headphones, Truck, Banknote, ShieldCheck, Plus, Star } from 'lucide-react';
+import { Check, Headphones, Truck, Banknote, ShieldCheck, Plus, Star, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { getCategories, getChains, getCharms, getLatestProducts, getProducts, getHeroVideos, getSiteSettings } from '@/lib/data';
 import { formatPKR } from '@/lib/bracelet-config';
 import { BraceletPreview } from '@/components/CharmBar/BraceletPreview';
@@ -7,38 +7,43 @@ import { CategoryArt } from '@/components/ProductVisual';
 import HeroSection from '@/components/home/HeroSection';
 import ProductSlider from '@/components/home/ProductSlider';
 import NewsletterForm from '@/components/home/NewsletterForm';
+import Ticker from '@/components/home/Ticker';
+import Reveal from '@/components/Reveal';
 import { TRUST_POINTS, TESTIMONIALS, FAQS } from '@/lib/home-content';
 
 export const dynamic = 'force-dynamic';
 
 const TRUST_ICONS = { support: Headphones, delivery: Truck, cod: Banknote, quality: ShieldCheck };
-const ARCH_TINTS = ['bg-blush', 'bg-sand', 'bg-[#e8e6ee]', 'bg-[#f1e7cf]'];
+const ARCH_TINTS = ['bg-blush', 'bg-sand', 'bg-[#e9e4dd]', 'bg-[#efe3cb]', 'bg-[#eadfd8]', 'bg-[#e5e0d2]'];
 
-function SectionHeading({ title, text, href, linkLabel }: { title: string; text?: string; href?: string; linkLabel?: string }) {
+const TICKER_ITEMS = [
+  'Handmade to order', '18K gold plated', 'Tarnish resistant', 'Cash on delivery',
+  'Free velvet gift box', 'Ships in 24 hours', 'Charm bar — build your own',
+];
+
+function SectionHeading({ index, title, text, href, linkLabel }: { index: string; title: string; text?: string; href?: string; linkLabel?: string }) {
   return (
-    <div className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+    <Reveal className="mb-12 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
       <div className="max-w-xl">
-        <h2 className="font-serif text-4xl sm:text-5xl font-semibold leading-tight text-ink">{title}</h2>
-        {text && <p className="mt-3 text-base leading-relaxed text-ink/65">{text}</p>}
+        <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.35em] text-wine">
+          <span className="h-px w-8 bg-wine" /> {index}
+        </p>
+        <h2 className="mt-4 font-serif text-4xl font-medium leading-[1.05] tracking-tight text-ink sm:text-5xl">{title}</h2>
+        {text && <p className="mt-4 text-base leading-relaxed text-ink/60">{text}</p>}
       </div>
       {href && (
-        <Link href={href} className="text-sm font-bold text-wine underline decoration-wine/30 underline-offset-4 hover:decoration-wine">
-          {linkLabel}
+        <Link href={href} className="group inline-flex items-center gap-2 text-sm font-bold text-wine">
+          <span className="link-draw">{linkLabel}</span>
+          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </Link>
       )}
-    </div>
+    </Reveal>
   );
 }
 
 export default async function HomePage() {
   const [videos, categories, allProducts, latest, chains, charms, settings] = await Promise.all([
-    getHeroVideos(),
-    getCategories(),
-    getProducts(),
-    getLatestProducts(10),
-    getChains(),
-    getCharms(),
-    getSiteSettings(),
+    getHeroVideos(), getCategories(), getProducts(), getLatestProducts(10), getChains(), getCharms(), getSiteSettings(),
   ]);
 
   const counts = new Map<number, number>();
@@ -49,34 +54,33 @@ export default async function HomePage() {
   const customizeImage = settings.customize_image;
 
   return (
-    <div className="overflow-x-hidden">
-      {/* 1. Hero */}
+    <div id="top" className="overflow-x-hidden">
       <HeroSection videos={videos.map(v => v.url)} />
+      {/* <Ticker items={TICKER_ITEMS} /> */}
 
-      {/* 2. Categories */}
+      {/* Categories */}
       {categories.length > 0 && (
-        <section className="bg-pearl py-20 sm:py-24">
+        <section className="bg-pearl py-20 sm:py-28">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <SectionHeading title="Shop by category" href="/products" linkLabel="View all jewelry" />
-            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-10">
+            <SectionHeading index="01 — Categories" title="Shop by category" href="/products" linkLabel="View all jewelry" />
+            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-12">
               {categories.map((cat, i) => {
                 const n = counts.get(cat.id) ?? 0;
                 return (
-                  <li key={cat.id} className="w-[calc(50%-10px)] sm:w-[calc(33.333%-14px)] lg:w-[calc(16.666%-17px)]">
+                  <Reveal key={cat.id} delay={Math.min(i * 0.07, 0.35)} className="w-[calc(50%-10px)] sm:w-[calc(33.333%-14px)] lg:w-[calc(16.666%-17px)]">
                     <Link href={`/products?category=${cat.slug}`} className="group block text-center">
-                      <div
-                        className={`grid aspect-[3/4] place-items-center overflow-hidden rounded-t-full rounded-b-2xl transition-colors duration-300 group-hover:bg-sand ${ARCH_TINTS[i % ARCH_TINTS.length]}`}
-                      >
-                        <div className="scale-110 transition-transform duration-500 group-hover:-translate-y-1.5">
+                      <div className={`card-img-zoom relative grid aspect-[3/4] place-items-center overflow-hidden rounded-t-full rounded-b-3xl transition-shadow duration-500 group-hover:shadow-[0_30px_60px_-25px_rgba(32,20,16,0.35)] ${ARCH_TINTS[i % ARCH_TINTS.length]}`}>
+                        <span className="absolute left-1/2 top-5 -translate-x-1/2 font-serif text-sm italic text-ink/35">
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                        <div className="scale-110 transition-transform duration-700 group-hover:-translate-y-2">
                           <CategoryArt slug={cat.slug} />
                         </div>
                       </div>
-                      <h3 className="mt-4 font-serif text-xl font-semibold text-ink transition group-hover:text-wine">{cat.name}</h3>
-                      <p className="text-xs text-ink/55">
-                        {n} piece{n === 1 ? '' : 's'}
-                      </p>
+                      <h3 className="mt-5 font-serif text-xl font-semibold text-ink transition-colors group-hover:text-wine">{cat.name}</h3>
+                      <p className="text-xs text-ink/50">{n} piece{n === 1 ? '' : 's'}</p>
                     </Link>
-                  </li>
+                  </Reveal>
                 );
               })}
             </ul>
@@ -84,163 +88,153 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 3. Latest products slider */}
+      {/* New arrivals */}
       {latest.length > 0 && (
-        <section id="new" className="scroll-mt-28 bg-white py-20 sm:py-24">
+        <section id="new" className="scroll-mt-28 bg-white py-20 sm:py-28">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <SectionHeading
-              title="New arrivals"
-              text="The latest pieces to join the collection."
-              href="/products"
-              linkLabel="Shop everything"
-            />
-            <ProductSlider products={latest} />
+            <SectionHeading index="02 — Just landed" title="New arrivals" text="The latest pieces to join the collection." href="/products" linkLabel="Shop everything" />
+            <Reveal><ProductSlider products={latest} /></Reveal>
           </div>
         </section>
       )}
 
-      {/* 4. Customize */}
-      <section className="bg-blush py-20 sm:py-28">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20">
-          <div>
-            <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.05] text-ink">
-              Design a bracelet that is only yours.
-            </h2>
-            <p className="mt-6 max-w-lg text-base sm:text-lg leading-relaxed text-ink/70">
-              Pick a chain finish, choose size S, M or L, then place up to 9 charms exactly where you want them. We assemble it
-              by hand to match your design and send it in a velvet gift box.
+      {/* Customize */}
+      <section className="on-dark relative overflow-hidden bg-ink py-20 text-pearl sm:py-28">
+        <div aria-hidden="true" className="absolute -left-40 top-0 h-[30rem] w-[30rem] rounded-full bg-wine/25 blur-3xl" />
+        <div aria-hidden="true" className="absolute -bottom-40 -right-20 h-[26rem] w-[26rem] rounded-full bg-gilt/15 blur-3xl" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:gap-24">
+          <Reveal>
+            <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.35em] text-gilt">
+              <span className="h-px w-8 bg-gilt" /> 03 — The charm bar
             </p>
-            <ul className="mt-6 space-y-2.5 text-sm text-ink/80">
+            <h2 className="mt-5 font-serif text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+              Design a bracelet that is <em className="italic text-gilt">only</em> yours.
+            </h2>
+            <p className="mt-6 max-w-lg text-base leading-relaxed text-pearl/65 sm:text-lg">
+              Pick a chain finish, choose size S, M or L, then place up to 9 charms exactly where you want them. We assemble it by hand and send it in a velvet gift box.
+            </p>
+            <ul className="mt-7 space-y-3 text-sm text-pearl/80">
               {[
                 chains.length ? `${chains.length} chain styles and finishes` : null,
                 charms.length ? `${charms.length} charms to choose from` : null,
                 fromPrice ? `Starting from ${formatPKR(fromPrice)}` : null,
                 'Free velvet gift box with every custom bracelet',
-              ]
-                .filter((t): t is string => !!t)
-                .map(t => (
-                  <li key={t} className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 shrink-0 text-wine" /> {t}
-                  </li>
-                ))}
+              ].filter((t): t is string => !!t).map(t => (
+                <li key={t} className="flex items-center gap-3">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gilt/20">
+                    <Check className="h-3.5 w-3.5 text-gilt" />
+                  </span>
+                  {t}
+                </li>
+              ))}
             </ul>
-            <Link
-              href="/charm-bar"
-              className="mt-9 inline-flex rounded-full bg-wine px-8 py-4 text-sm font-bold text-white transition hover:bg-wine-deep"
-            >
+            <Link href="/charm-bar" className="btn-gold group mt-10 inline-flex items-center gap-3 rounded-full bg-gilt px-9 py-4 text-sm font-bold text-ink transition-colors hover:bg-gilt-light">
               Customize your bracelet
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1.5" />
             </Link>
-          </div>
+          </Reveal>
 
-          <div>
+          <Reveal delay={0.15}>
             {customizeImage ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={customizeImage}
-                alt="A custom charm bracelet made in our studio"
-                className="aspect-[4/5] w-full rounded-[28px] object-cover"
-              />
+              <img src={customizeImage} alt="A custom charm bracelet made in our studio" className="hero-zoom aspect-[4/5] w-full rounded-t-[999px] rounded-b-[32px] object-cover shadow-2xl" />
             ) : (
-              <div className="rounded-[28px] bg-white p-6 sm:p-8">
-                <BraceletPreview
-                  colorHex={previewChain?.color_hex || '#d4af37'}
-                  designStyle={previewChain?.design_style || 'paperclip'}
-                  size="M"
-                  charmKeys={['cherry', 'bow', 'pearl', 'heart', 'star']}
-                />
+              <div className="float-soft rounded-t-[999px] rounded-b-[32px] border border-white/10 bg-white/5 p-6 backdrop-blur sm:p-10">
+                <BraceletPreview colorHex={previewChain?.color_hex || '#c9a24b'} designStyle={previewChain?.design_style || 'paperclip'} size="M" charmKeys={['cherry', 'bow', 'pearl', 'heart', 'star']} />
                 {chains.length > 0 && (
-                  <div className="mt-5 flex items-center gap-2.5">
+                  <div className="mt-6 flex items-center gap-3">
                     {chains.slice(0, 6).map(ch => (
-                      <Link
-                        key={ch.id}
-                        href={`/charm-bar?chain=${ch.id}`}
-                        title={`${ch.name}, ${ch.color_name}`}
-                        aria-label={`Start with ${ch.name}, ${ch.color_name}`}
-                        className="h-7 w-7 rounded-full border-2 border-white ring-1 ring-ink/20 transition hover:scale-110"
-                        style={{ backgroundColor: ch.color_hex }}
-                      />
+                      <Link key={ch.id} href={`/charm-bar?chain=${ch.id}`} title={`${ch.name}, ${ch.color_name}`} aria-label={`Start with ${ch.name}, ${ch.color_name}`}
+                        className="h-8 w-8 rounded-full border-2 border-ink ring-1 ring-white/30 transition-transform hover:scale-125" style={{ backgroundColor: ch.color_hex }} />
                     ))}
-                    <span className="ml-1 text-xs text-ink/55">Tap a finish to start</span>
+                    <span className="ml-1 text-xs text-pearl/50">Tap a finish to start</span>
                   </div>
                 )}
               </div>
             )}
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* 5. Trust points */}
+      {/* Trust */}
       <section className="border-b border-sand bg-pearl">
-        <ul className="mx-auto grid max-w-7xl gap-y-8 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:py-16">
+        <ul className="mx-auto grid max-w-7xl gap-y-10 px-4 py-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           {TRUST_POINTS.map((t, i) => {
             const Icon = TRUST_ICONS[t.icon];
             return (
-              <li key={t.title} className={`flex gap-4 lg:px-8 ${i > 0 ? 'lg:border-l lg:border-sand' : 'lg:pl-0'}`}>
-                <Icon className="mt-0.5 h-7 w-7 shrink-0 text-wine" strokeWidth={1.5} />
+              <Reveal key={t.title} delay={i * 0.08} className={`flex gap-4 lg:px-8 ${i > 0 ? 'lg:border-l lg:border-sand' : 'lg:pl-0'}`}>
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-wine/10">
+                  <Icon className="h-5.5 w-5.5 text-wine" strokeWidth={1.6} />
+                </span>
                 <div>
                   <h3 className="font-serif text-xl font-semibold text-ink">{t.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-ink/65">{t.text}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-ink/60">{t.text}</p>
                 </div>
-              </li>
+              </Reveal>
             );
           })}
         </ul>
       </section>
 
-      {/* 6. Testimonials */}
-      <section className="bg-sand py-20 sm:py-24">
+      {/* Testimonials */}
+      <section className="bg-blush py-20 sm:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <SectionHeading title="What customers say" />
+          <SectionHeading index="04 — Reviews" title="What customers say" />
           <ul className="grid gap-12 md:grid-cols-3 md:gap-0">
             {TESTIMONIALS.map((t, i) => (
-              <li key={t.name} className={`md:px-8 ${i === 0 ? 'md:pl-0' : 'md:border-l md:border-ink/15'} ${i === TESTIMONIALS.length - 1 ? 'md:pr-0' : ''}`}>
-                <div className="flex gap-0.5 text-[#c8962e]" aria-label="5 out of 5 stars">
-                  {Array.from({ length: 5 }).map((_, k) => (
-                    <Star key={k} className="h-4 w-4 fill-current" />
-                  ))}
+              <Reveal key={t.name} delay={i * 0.1} className={`md:px-9 ${i === 0 ? 'md:pl-0' : 'md:border-l md:border-ink/15'} ${i === TESTIMONIALS.length - 1 ? 'md:pr-0' : ''}`}>
+                <span aria-hidden="true" className="font-serif text-6xl leading-none text-wine/25">&ldquo;</span>
+                <div className="flex gap-0.5 text-brass" aria-label="5 out of 5 stars">
+                  {Array.from({ length: 5 }).map((_, k) => <Star key={k} className="h-4 w-4 fill-current" />)}
                 </div>
-                <blockquote className="mt-4 font-serif text-2xl leading-snug text-ink">{t.quote}</blockquote>
-                <p className="mt-5 text-sm font-bold text-ink">
-                  {t.name}, {t.city}
-                </p>
-                <p className="text-xs text-ink/55">{t.item}</p>
-              </li>
+                <blockquote className="mt-4 font-serif text-[22px] leading-snug text-ink">{t.quote}</blockquote>
+                <p className="mt-6 text-sm font-bold text-ink">{t.name}, {t.city}</p>
+                <p className="text-xs text-ink/50">{t.item}</p>
+              </Reveal>
             ))}
           </ul>
         </div>
       </section>
 
-      {/* 7. FAQs */}
-      <section id="faq" className="scroll-mt-28 bg-pearl py-20 sm:py-24">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
-          <div>
-            <h2 className="font-serif text-4xl sm:text-5xl font-semibold leading-tight text-ink">Questions, answered.</h2>
-            <p className="mt-4 max-w-sm text-base leading-relaxed text-ink/65">
-              Sizing, delivery, plating. Still unsure? Message us any time, we reply 24/7.
+      {/* FAQs */}
+      <section id="faq" className="scroll-mt-28 bg-pearl py-20 sm:py-28">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
+          <Reveal>
+            <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.35em] text-wine">
+              <span className="h-px w-8 bg-wine" /> 05 — Help
             </p>
-          </div>
-          <div className="divide-y divide-ink/15 border-y border-ink/15">
-            {FAQS.map(f => (
+            <h2 className="mt-4 font-serif text-4xl font-medium leading-tight tracking-tight text-ink sm:text-5xl">Questions, <em className="italic text-wine">answered.</em></h2>
+            <p className="mt-4 max-w-sm text-base leading-relaxed text-ink/60">Sizing, delivery, plating. Still unsure? Message us any time, we reply 24/7.</p>
+          </Reveal>
+          <Reveal delay={0.1} className="divide-y divide-ink/10 border-y border-ink/10">
+            {FAQS.map((f, i) => (
               <details key={f.q} className="group py-5">
-                <summary className="flex cursor-pointer items-center justify-between gap-6 text-left">
-                  <span className="font-serif text-xl font-semibold text-ink">{f.q}</span>
-                  <Plus className="h-5 w-5 shrink-0 text-wine transition-transform duration-300 group-open:rotate-45" />
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-left">
+                  <span className="flex items-baseline gap-4">
+                    <span className="font-serif text-sm italic text-wine/60">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="font-serif text-xl font-semibold text-ink">{f.q}</span>
+                  </span>
+                  <Plus className="h-5 w-5 shrink-0 text-wine transition-transform duration-500 group-open:rotate-45" />
                 </summary>
-                <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink/70">{f.a}</p>
+                <div className="faq-body"><div><p className="pt-4 pl-9 max-w-2xl text-base leading-relaxed text-ink/65">{f.a}</p></div></div>
               </details>
             ))}
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* 8. Newsletter */}
-      <section className="on-dark bg-wine">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-4 py-14 sm:px-6 md:flex-row md:items-center">
-          <div className="max-w-md text-white">
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold leading-tight">Be first to see new pieces.</h2>
-            <p className="mt-2 text-sm text-white/75">New charms and jewelry drops, straight to your inbox.</p>
-          </div>
-          <NewsletterForm />
+      {/* Newsletter */}
+      <section className="on-dark relative overflow-hidden bg-wine py-20 sm:py-24">
+        <div aria-hidden="true" className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-gilt/20 blur-3xl" />
+        <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
+          <Reveal>
+            <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-gilt-light">The insiders list</p>
+            <h2 className="mt-4 font-serif text-4xl font-medium leading-tight text-white sm:text-5xl">
+              Be first to see <em className="italic text-gilt-light">new</em> pieces.
+            </h2>
+            <p className="mx-auto mt-4 max-w-md text-sm text-white/70">New charms and jewelry drops, straight to your inbox. No spam, only shine.</p>
+            <div className="mt-9 flex justify-center"><NewsletterForm /></div>
+          </Reveal>
         </div>
       </section>
     </div>
