@@ -1,6 +1,6 @@
 import type { Product } from '@/lib/types';
 
-function CategoryArt({ slug }: { slug?: string | null }) {
+export function CategoryArt({ slug }: { slug?: string | null }) {
   switch (slug) {
     case 'necklaces':
       return (

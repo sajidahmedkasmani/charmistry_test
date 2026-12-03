@@ -3,7 +3,14 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ShoppingBag, Sparkles, Menu, X } from 'lucide-react';
+import { ShoppingBag, Menu, X } from 'lucide-react';
+
+const NAV = [
+  { href: '/products', label: 'Shop all' },
+  { href: '/#new', label: 'New arrivals' },
+  { href: '/charm-bar', label: 'Customize' },
+  { href: '/#faq', label: 'FAQs' },
+];
 
 export default function StoreHeader() {
   const pathname = usePathname();
@@ -24,109 +31,69 @@ export default function StoreHeader() {
     };
   }, [pathname]);
 
-  const navLinks = [
-    { href: '/products', label: 'Shop All' },
-    { href: '/charm-bar', label: 'Charm Bar' },
-    { href: '/#how-it-works', label: 'How It Works' },
-    { href: '/#lookbook', label: 'Lookbook' },
-  ];
+  useEffect(() => setMenuOpen(false), [pathname]);
 
   return (
     <header className="sticky top-0 z-40">
-      {/* Top Announcement Bar */}
-      <div className="bg-[#231115] text-[#f7dca1] text-[11px] sm:text-xs font-medium tracking-wide py-2 px-4 text-center">
-        <span>✨ Free Velvet Gift Box on every Custom Bracelet</span>
-        <span className="hidden sm:inline"> · 18K Gold Plated &amp; Tarnish-Resistant · Cash on Delivery</span>
+      <div className="bg-ink px-4 py-2 text-center text-xs text-gilt">
+        Free velvet gift box on every custom bracelet
+        <span className="hidden sm:inline"> &nbsp;|&nbsp; Cash on delivery across Pakistan</span>
       </div>
 
-      {/* Main Nav */}
-      <div className="bg-[#faf7f2]/90 backdrop-blur-xl border-b border-[#eadccf]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2 group">
-            <span className="w-8 h-8 rounded-full bg-[#6d172b] text-[#f7dca1] grid place-items-center text-sm font-serif font-bold shadow-sm group-hover:scale-105 transition">
-              C
-            </span>
-            <div className="leading-tight">
-              <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#231115]">
-                Charm &amp; Chain
-              </span>
-              <span className="block text-[9px] uppercase tracking-[0.28em] text-[#9b6c2c] font-bold -mt-0.5">
-                Jewelry Atelier
-              </span>
-            </div>
+      <div className="border-b border-sand bg-pearl/95 backdrop-blur-xl">
+        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link href="/" className="font-serif text-[26px] font-semibold leading-none tracking-tight text-ink">
+            Charm &amp; Chain
           </Link>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#4a3237]">
-            {navLinks.map(l => {
-              const active = pathname === l.href;
-              return (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className={`transition-colors hover:text-[#6d172b] ${
-                    active ? 'text-[#6d172b] font-bold' : ''
-                  }`}
-                >
-                  {l.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-2.5">
-            <Link
-              href="/charm-bar"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#6d172b] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#531020] transition"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[#f7dca1]" />
-              Build Bracelet
-            </Link>
-
-            <Link
-              href="/cart"
-              className="relative inline-flex items-center gap-1.5 rounded-full border border-[#dfd0c0] bg-white px-3.5 py-2 text-xs font-bold text-[#231115] hover:border-[#6d172b] transition"
-            >
-              <ShoppingBag className="w-4 h-4 text-[#6d172b]" />
-              <span>Bag</span>
-              {cartCount > 0 && (
-                <span className="min-w-5 h-5 px-1 rounded-full bg-[#6d172b] text-white text-[10px] leading-5 text-center">
-                  {cartCount}
-                </span>
-              )}
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setMenuOpen(!menuOpen)}
-              className="md:hidden p-2 rounded-full border border-[#e3d3c3] bg-white text-[#231115]"
-              aria-label="Toggle menu"
-            >
-              {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Drawer */}
-        {menuOpen && (
-          <div className="md:hidden border-t border-[#eadccf] bg-[#faf7f2] px-4 py-4 space-y-2">
-            {navLinks.map(l => (
+          <nav aria-label="Main" className="hidden items-center gap-9 text-sm font-medium text-ink/75 md:flex">
+            {NAV.map(l => (
               <Link
                 key={l.href}
                 href={l.href}
-                onClick={() => setMenuOpen(false)}
-                className="block py-2 text-sm font-semibold text-[#231115] border-b border-[#efe3d6] last:border-0"
+                className={`border-b-2 py-1 transition-colors hover:text-wine ${
+                  pathname === l.href ? 'border-wine text-wine' : 'border-transparent'
+                }`}
               >
                 {l.label}
               </Link>
             ))}
+          </nav>
+
+          <div className="flex items-center gap-2.5">
             <Link
-              href="/charm-bar"
-              onClick={() => setMenuOpen(false)}
-              className="mt-2 w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#6d172b] py-2.5 text-sm font-bold text-white"
+              href="/cart"
+              className="relative inline-flex items-center gap-2 rounded-full border border-ink/20 px-4 py-2 text-sm font-semibold text-ink transition hover:border-wine hover:text-wine"
+              aria-label={`Shopping bag, ${cartCount} item${cartCount === 1 ? '' : 's'}`}
             >
-              <Sparkles className="w-4 h-4 text-[#f7dca1]" /> Build Custom Bracelet
+              <ShoppingBag className="h-4 w-4" />
+              <span>Bag</span>
+              {cartCount > 0 && (
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-wine px-1 text-[11px] font-bold leading-none text-white">
+                  {cartCount}
+                </span>
+              )}
             </Link>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(o => !o)}
+              className="grid h-10 w-10 place-items-center rounded-full border border-ink/20 text-ink md:hidden"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+            >
+              {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
           </div>
+        </div>
+
+        {menuOpen && (
+          <nav aria-label="Mobile" className="border-t border-sand bg-pearl px-4 pb-5 pt-2 md:hidden">
+            {NAV.map(l => (
+              <Link key={l.href} href={l.href} className="block border-b border-sand py-3.5 font-serif text-xl text-ink last:border-0">
+                {l.label}
+              </Link>
+            ))}
+          </nav>
         )}
       </div>
     </header>

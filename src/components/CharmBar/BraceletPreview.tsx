@@ -95,7 +95,7 @@ export function ChainLinksSvg({
           const ang = (Math.atan2(ry * Math.cos(t), -rx * Math.sin(t)) * 180) / Math.PI;
           const even = i % 2 === 0;
           return (
-            <g key={i} transform={`translate(${x} ${y}) rotate(${ang})`} fill="none">
+            <g key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${ang.toFixed(2)})`} fill="none">
               <rect
                 x={even ? -12 : -10}
                 y={even ? -4.5 : -2.8}
@@ -142,7 +142,7 @@ export function ChainLinksSvg({
           const y = cy + ry * Math.sin(t);
           const ang = (Math.atan2(ry * Math.cos(t), -rx * Math.sin(t)) * 180) / Math.PI + (i % 2 ? 18 : -18);
           return (
-            <g key={i} transform={`translate(${x} ${y}) rotate(${ang})`} fill="none">
+            <g key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${ang.toFixed(2)})`} fill="none">
               <ellipse rx="10" ry="6.2" stroke={dark} strokeWidth="6" />
               <ellipse rx="10" ry="6.2" stroke={mid} strokeWidth="4" />
               <ellipse rx="9.5" ry="5.5" stroke={light} strokeWidth="1.2" opacity="0.85" transform="translate(0 -0.8)" />
@@ -165,7 +165,7 @@ export function ChainLinksSvg({
           const y = cy + ry * Math.sin(t);
           const ang = (Math.atan2(ry * Math.cos(t), -rx * Math.sin(t)) * 180) / Math.PI + 38;
           return (
-            <g key={i} transform={`translate(${x} ${y}) rotate(${ang})`}>
+            <g key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${ang.toFixed(2)})`}>
               <ellipse rx="5.5" ry="2.8" fill={mid} stroke={dark} strokeWidth="1.1" />
               <ellipse rx="4.2" ry="1.4" fill={light} opacity="0.75" transform="translate(0 -0.6)" />
             </g>
@@ -187,7 +187,7 @@ export function ChainLinksSvg({
         const ang = (Math.atan2(ry * Math.cos(t), -rx * Math.sin(t)) * 180) / Math.PI;
         const odd = i % 2 === 1;
         return (
-          <g key={i} transform={`translate(${x} ${y}) rotate(${ang})`} fill="none">
+          <g key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${ang.toFixed(2)})`} fill="none">
             <ellipse rx={odd ? 7 : 10} ry={odd ? 3.4 : 6.4} stroke={dark} strokeWidth="4.8" />
             <ellipse rx={odd ? 7 : 10} ry={odd ? 3.4 : 6.4} stroke={mid} strokeWidth="3.1" />
             <ellipse

@@ -1,16 +1,24 @@
-import path from 'node:path';
+import path from 'path';
 
-export const UPLOAD_DIR = path.join(process.cwd(), 'public', 'media');
+// Uploaded media lives OUTSIDE /public so files added after the build are still served
+// (served through /media/[name]). Point UPLOAD_DIR at a persistent disk in production.
+export const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads');
 
 export const UPLOAD_RULES = {
   video: {
-    maxBytes: 20 * 1024 * 1024,
-    mimeTypes: ['video/mp4', 'video/webm'],
-    extensions: ['.mp4', '.webm'],
+    maxBytes: 80 * 1024 * 1024,
+    types: { 'video/mp4': '.mp4', 'video/webm': '.webm' } as Record<string, string>,
   },
   image: {
-    maxBytes: 5 * 1024 * 1024,
-    mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
-    extensions: ['.jpg', '.jpeg', '.png', '.webp'],
+    maxBytes: 8 * 1024 * 1024,
+    types: { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' } as Record<string, string>,
   },
-} as const;
+};
+
+export const MEDIA_CONTENT_TYPES: Record<string, string> = {
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+};

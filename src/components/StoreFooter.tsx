@@ -1,65 +1,117 @@
 import Link from 'next/link';
-import { Sparkles, ShieldCheck, Truck, HeartHandshake } from 'lucide-react';
+import { Mail, Phone, MessageCircle } from 'lucide-react';
+import { getCategories } from '@/lib/data';
+import { SITE } from '@/lib/site-config';
+import type { Category } from '@/lib/types';
 
-export default function StoreFooter() {
+function InstagramIcon() {
   return (
-    <footer className="bg-[#1b0d10] text-[#f5ebe0] border-t border-[#3b1d23]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid gap-10 md:grid-cols-4">
-        <div className="md:col-span-1 space-y-3">
-          <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-full bg-[#6d172b] text-[#f7dca1] grid place-items-center font-serif font-bold">
-              C
-            </span>
-            <span className="font-serif text-2xl font-bold text-white">Charm &amp; Chain</span>
-          </div>
-          <p className="text-xs leading-relaxed text-[#cbb9bd]">
-            Modern artificial jewelry crafted for everyday wear. Tarnish-resistant plating, hypoallergenic finishes, and our signature interactive Charm Bar.
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function FacebookIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+      <path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3z" />
+    </svg>
+  );
+}
+
+export default async function StoreFooter() {
+  let categories: Category[] = [];
+  try {
+    categories = await getCategories();
+  } catch {
+    /* footer must never break a page */
+  }
+
+  const social = [
+    { href: SITE.instagram, label: 'Instagram', icon: <InstagramIcon /> },
+    { href: SITE.facebook, label: 'Facebook', icon: <FacebookIcon /> },
+    { href: SITE.whatsapp, label: 'WhatsApp', icon: <MessageCircle className="h-5 w-5" /> },
+  ].filter(s => s.href);
+
+  const link = 'text-sm text-white/70 transition hover:text-white';
+  const head = 'font-serif text-lg font-semibold text-white mb-4';
+
+  return (
+    <footer className="on-dark bg-ink text-white">
+      <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+        <div>
+          <p className="font-serif text-3xl font-semibold">{SITE.name}</p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/65">
+            {SITE.tagline} Tarnish-resistant plating, gentle on skin, and a charm bar where you design your own bracelet.
           </p>
+          {social.length > 0 && (
+            <div className="mt-6 flex gap-3">
+              {social.map(s => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  className="grid h-10 w-10 place-items-center rounded-full border border-white/25 text-white/80 transition hover:border-white hover:text-white"
+                >
+                  {s.icon}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
 
-        <div>
-          <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-[#e7c98f] mb-4">
-            Collections
-          </h4>
-          <ul className="space-y-2 text-sm text-[#dfd1d4]">
-            <li><Link href="/products?category=bracelets" className="hover:text-white">Bracelets</Link></li>
-            <li><Link href="/products?category=necklaces" className="hover:text-white">Necklaces</Link></li>
-            <li><Link href="/products?category=handchains" className="hover:text-white">Handchains</Link></li>
-            <li><Link href="/products?category=anklets" className="hover:text-white">Anklets</Link></li>
-            <li><Link href="/products?category=rings" className="hover:text-white">Rings</Link></li>
+        <nav aria-label="Shop">
+          <h3 className={head}>Shop</h3>
+          <ul className="space-y-2.5">
+            <li><Link href="/products" className={link}>All jewelry</Link></li>
+            <li><Link href="/#new" className={link}>New arrivals</Link></li>
+            {categories.map(c => (
+              <li key={c.id}>
+                <Link href={`/products?category=${c.slug}`} className={link}>{c.name}</Link>
+              </li>
+            ))}
           </ul>
-        </div>
+        </nav>
 
-        <div>
-          <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-[#e7c98f] mb-4">
-            Charm Bar Studio
-          </h4>
-          <ul className="space-y-2 text-sm text-[#dfd1d4]">
-            <li><Link href="/charm-bar" className="hover:text-white inline-flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5 text-[#e7c98f]" /> Design a Bracelet</Link></li>
-            <li><Link href="/#how-it-works" className="hover:text-white">Sizing Guide (S, M, L)</Link></li>
-            <li><Link href="/#lookbook" className="hover:text-white">Curated Combos</Link></li>
-            <li><Link href="/cart" className="hover:text-white">Your Shopping Bag</Link></li>
+        <nav aria-label="Help">
+          <h3 className={head}>Customize and help</h3>
+          <ul className="space-y-2.5">
+            <li><Link href="/charm-bar" className={link}>Design a bracelet</Link></li>
+            <li><Link href="/cart" className={link}>Your bag</Link></li>
+            <li><Link href="/#faq" className={link}>FAQs</Link></li>
           </ul>
-        </div>
+        </nav>
 
         <div>
-          <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-[#e7c98f] mb-4">
-            Our Promise
-          </h4>
-          <ul className="space-y-2.5 text-xs text-[#cbb9bd]">
-            <li className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-[#e7c98f] shrink-0" /> Sweat &amp; water-resistant finish</li>
-            <li className="flex items-center gap-2"><Truck className="w-4 h-4 text-[#e7c98f] shrink-0" /> Cash on Delivery nationwide</li>
-            <li className="flex items-center gap-2"><HeartHandshake className="w-4 h-4 text-[#e7c98f] shrink-0" /> Hand-assembled &amp; gift-boxed</li>
+          <h3 className={head}>Get in touch</h3>
+          <ul className="space-y-3 text-sm text-white/70">
+            <li>Support is open 24/7.</li>
+            {SITE.email && (
+              <li className="flex items-center gap-2.5">
+                <Mail className="h-4 w-4 shrink-0" />
+                <a href={`mailto:${SITE.email}`} className="transition hover:text-white">{SITE.email}</a>
+              </li>
+            )}
+            {SITE.phone && (
+              <li className="flex items-center gap-2.5">
+                <Phone className="h-4 w-4 shrink-0" />
+                <a href={`tel:${SITE.phone.replace(/\s/g, '')}`} className="transition hover:text-white">{SITE.phone}</a>
+              </li>
+            )}
+            <li>Cash on delivery across Pakistan.</li>
           </ul>
         </div>
       </div>
 
-      <div className="border-t border-white/10 py-5 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-[#9c848a]">
-          <span>© {new Date().getFullYear()} Charm &amp; Chain. All rights reserved.</span>
-          <Link href="/admin" className="hover:text-[#e7c98f] transition">
-            Atelier Admin →
-          </Link>
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-white/50 sm:flex-row sm:px-6">
+          <span>&copy; {new Date().getFullYear()} {SITE.name}. All rights reserved.</span>
+          <Link href="/admin" className="transition hover:text-white/80">Admin</Link>
         </div>
       </div>
     </footer>

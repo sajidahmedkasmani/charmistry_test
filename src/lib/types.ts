@@ -70,3 +70,10 @@ export type CustomBraceletData = {
   placedCharms: PlacedCharmData[];
   charms: string[]; // svg_key list for backwards compatibility
 };
+
+export type HeroVideo = {
+  id: number;
+  url: string;
+  sort_order: number;
+  is_active: number;
+};

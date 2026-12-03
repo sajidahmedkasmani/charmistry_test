@@ -1,263 +1,248 @@
 import Link from 'next/link';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  ChevronDown,
-  Headphones,
-  PackageCheck,
-  ShieldCheck,
-  Sparkles,
-  Star,
-} from 'lucide-react';
-import {
-  getCategories,
-  getChains,
-  getCharms,
-  getProducts,
-  getLatestProducts,
-  getHeroVideos,
-  getSiteSettings,
-} from '@/lib/data';
+import { Check, Headphones, Truck, Banknote, ShieldCheck, Plus, Star } from 'lucide-react';
+import { getCategories, getChains, getCharms, getLatestProducts, getProducts, getHeroVideos, getSiteSettings } from '@/lib/data';
 import { formatPKR } from '@/lib/bracelet-config';
 import { BraceletPreview } from '@/components/CharmBar/BraceletPreview';
-import ProductVisual from '@/components/ProductVisual';
-import AddToCartButton from '@/components/AddToCartButton';
-import HeroVideoPlayer from '@/components/HeroVideoPlayer';
-import NewsletterForm from '@/components/NewsletterForm';
+import { CategoryArt } from '@/components/ProductVisual';
+import HeroSection from '@/components/home/HeroSection';
+import ProductSlider from '@/components/home/ProductSlider';
+import NewsletterForm from '@/components/home/NewsletterForm';
+import { TRUST_POINTS, TESTIMONIALS, FAQS } from '@/lib/home-content';
 
 export const dynamic = 'force-dynamic';
 
+const TRUST_ICONS = { support: Headphones, delivery: Truck, cod: Banknote, quality: ShieldCheck };
+const ARCH_TINTS = ['bg-blush', 'bg-sand', 'bg-[#e8e6ee]', 'bg-[#f1e7cf]'];
+
+function SectionHeading({ title, text, href, linkLabel }: { title: string; text?: string; href?: string; linkLabel?: string }) {
+  return (
+    <div className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+      <div className="max-w-xl">
+        <h2 className="font-serif text-4xl sm:text-5xl font-semibold leading-tight text-ink">{title}</h2>
+        {text && <p className="mt-3 text-base leading-relaxed text-ink/65">{text}</p>}
+      </div>
+      {href && (
+        <Link href={href} className="text-sm font-bold text-wine underline decoration-wine/30 underline-offset-4 hover:decoration-wine">
+          {linkLabel}
+        </Link>
+      )}
+    </div>
+  );
+}
+
 export default async function HomePage() {
-  const [featured, allProducts, categories, chains, charms, heroVideos, siteSettings] = await Promise.all([
-    getLatestProducts(8),
-    getProducts(),
+  const [videos, categories, allProducts, latest, chains, charms, settings] = await Promise.all([
+    getHeroVideos(),
     getCategories(),
+    getProducts(),
+    getLatestProducts(10),
     getChains(),
     getCharms(),
-    getHeroVideos(false),
     getSiteSettings(),
   ]);
 
-  const heroChain = chains.find(c => c.design_style === 'paperclip') ?? chains[0];
-  const categoryCounts = new Map<number, number>();
-  for (const product of allProducts) {
-    if (product.category_id) {
-      categoryCounts.set(product.category_id, (categoryCounts.get(product.category_id) ?? 0) + 1);
-    }
-  }
+  const counts = new Map<number, number>();
+  for (const p of allProducts) if (p.category_id) counts.set(p.category_id, (counts.get(p.category_id) ?? 0) + 1);
 
-  const testimonials = [
-    {
-      name: 'Areeba K.',
-      city: 'Lahore',
-      quote: 'Built my own paperclip bracelet with 5 charms — it arrived in a velvet box with every charm in the exact spot I arranged it!',
-      tag: 'Paperclip Gold · Size M',
-    },
-    {
-      name: 'Zoya M.',
-      city: 'Karachi',
-      quote: 'Wore my silver curb charm bracelet through summer humidity and zero tarnish so far. The clasp and S/M/L sizing fit is spot on.',
-      tag: 'Chunky Curb Silver · Size S',
-    },
-    {
-      name: 'Hira S.',
-      city: 'Islamabad',
-      quote: 'Ordered the Kundan Choker and a custom pearl bracelet for my sister’s birthday. Feels like a luxury boutique brand.',
-      tag: 'Pearl & Gold · Size M',
-    },
-  ];
-
-  const faqs = [
-    {
-      q: 'Does the jewellery tarnish or turn skin green?',
-      a: 'Our pieces use tarnish-resistant 18K gold, rose gold, and rhodium platings over stainless steel and brass bases. Avoid direct perfume or harsh chemicals to help keep the finish looking its best.',
-    },
-    {
-      q: 'How do I choose between sizes S, M, and L?',
-      a: 'Size S fits 15–16 cm petite wrists, Size M fits 17–18 cm standard wrists, and Size L fits 19–20 cm relaxed wrists. Every custom chain also includes a 2 cm adjustable extender.',
-    },
-    {
-      q: 'Will my charms arrive in the exact order I designed?',
-      a: 'Yes. Your bracelet is assembled using your selected chain, finish, wrist size and the left-to-right charm placement from your Charm Bar design.',
-    },
-    {
-      q: 'How long does delivery take?',
-      a: 'Custom charm bracelets are hand-assembled before dispatch. Delivery across Pakistan generally takes 2–4 working days, depending on your location.',
-    },
-  ];
+  const previewChain = chains.find(c => c.design_style === 'paperclip') ?? chains[0];
+  const fromPrice = chains.length ? Math.min(...chains.map(c => Number(c.base_price) + Number(c.extra_price))) : null;
+  const customizeImage = settings.customize_image;
 
   return (
-    <main className="cc-home overflow-hidden bg-[#fbf8f3] text-[#29201e]">
-      {/* A small, human-feeling store note instead of a stack of promotional badges. */}
-      <div className="cc-topline">
-        <span>Little details. Big meaning.</span>
-        <span className="hidden sm:inline">Thoughtfully picked, made yours.</span>
-        <Link href="/products">Explore the collection <ArrowUpRight size={13} /></Link>
-      </div>
+    <div className="overflow-x-hidden">
+      {/* 1. Hero */}
+      <HeroSection videos={videos.map(v => v.url)} />
 
-      {/* HERO */}
-      <section className="cc-hero">
-        <div className="cc-hero-copy">
-          <p className="cc-kicker"><span /> THE EVERYDAY JEWELLERY EDITION</p>
-          <h1>Made to be<br /><em>kept close.</em></h1>
-          <p className="cc-hero-intro">
-            Jewellery for the things you love, the people you carry with you, and all the little moments in between.
-          </p>
-          <div className="cc-hero-actions">
-            <Link href="/products" className="cc-button cc-button-dark">Shop the collection <ArrowUpRight size={16} /></Link>
-            <Link href="/charm-bar" className="cc-text-link">Make it personal <ArrowRight size={15} /></Link>
+      {/* 2. Categories */}
+      {categories.length > 0 && (
+        <section className="bg-pearl py-20 sm:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <SectionHeading title="Shop by category" href="/products" linkLabel="View all jewelry" />
+            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-10">
+              {categories.map((cat, i) => {
+                const n = counts.get(cat.id) ?? 0;
+                return (
+                  <li key={cat.id} className="w-[calc(50%-10px)] sm:w-[calc(33.333%-14px)] lg:w-[calc(16.666%-17px)]">
+                    <Link href={`/products?category=${cat.slug}`} className="group block text-center">
+                      <div
+                        className={`grid aspect-[3/4] place-items-center overflow-hidden rounded-t-full rounded-b-2xl transition-colors duration-300 group-hover:bg-sand ${ARCH_TINTS[i % ARCH_TINTS.length]}`}
+                      >
+                        <div className="scale-110 transition-transform duration-500 group-hover:-translate-y-1.5">
+                          <CategoryArt slug={cat.slug} />
+                        </div>
+                      </div>
+                      <h3 className="mt-4 font-serif text-xl font-semibold text-ink transition group-hover:text-wine">{cat.name}</h3>
+                      <p className="text-xs text-ink/55">
+                        {n} piece{n === 1 ? '' : 's'}
+                      </p>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-          <div className="cc-hero-footnote">
-            <span className="cc-handwritten">A little something, just for you.</span>
-            <span className="cc-hero-index">01 <i /> 04</span>
-          </div>
-        </div>
+        </section>
+      )}
 
-        <div className="cc-hero-art">
-          <div className="cc-hero-image-wrap">
-            {heroVideos.length > 0 ? (
-              <HeroVideoPlayer videos={heroVideos} />
+      {/* 3. Latest products slider */}
+      {latest.length > 0 && (
+        <section id="new" className="scroll-mt-28 bg-white py-20 sm:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <SectionHeading
+              title="New arrivals"
+              text="The latest pieces to join the collection."
+              href="/products"
+              linkLabel="Shop everything"
+            />
+            <ProductSlider products={latest} />
+          </div>
+        </section>
+      )}
+
+      {/* 4. Customize */}
+      <section className="bg-blush py-20 sm:py-28">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20">
+          <div>
+            <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.05] text-ink">
+              Design a bracelet that is only yours.
+            </h2>
+            <p className="mt-6 max-w-lg text-base sm:text-lg leading-relaxed text-ink/70">
+              Pick a chain finish, choose size S, M or L, then place up to 9 charms exactly where you want them. We assemble it
+              by hand to match your design and send it in a velvet gift box.
+            </p>
+            <ul className="mt-6 space-y-2.5 text-sm text-ink/80">
+              {[
+                chains.length ? `${chains.length} chain styles and finishes` : null,
+                charms.length ? `${charms.length} charms to choose from` : null,
+                fromPrice ? `Starting from ${formatPKR(fromPrice)}` : null,
+                'Free velvet gift box with every custom bracelet',
+              ]
+                .filter((t): t is string => !!t)
+                .map(t => (
+                  <li key={t} className="flex items-center gap-2.5">
+                    <Check className="h-4 w-4 shrink-0 text-wine" /> {t}
+                  </li>
+                ))}
+            </ul>
+            <Link
+              href="/charm-bar"
+              className="mt-9 inline-flex rounded-full bg-wine px-8 py-4 text-sm font-bold text-white transition hover:bg-wine-deep"
+            >
+              Customize your bracelet
+            </Link>
+          </div>
+
+          <div>
+            {customizeImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={customizeImage}
+                alt="A custom charm bracelet made in our studio"
+                className="aspect-[4/5] w-full rounded-[28px] object-cover"
+              />
             ) : (
-              <div className="cc-hero-bracelet">
-                <div className="cc-image-note">THE CHARM BAR <span>✳</span></div>
+              <div className="rounded-[28px] bg-white p-6 sm:p-8">
                 <BraceletPreview
-                  colorHex={heroChain?.color_hex || '#c99a52'}
-                  designStyle={heroChain?.design_style || 'paperclip'}
+                  colorHex={previewChain?.color_hex || '#d4af37'}
+                  designStyle={previewChain?.design_style || 'paperclip'}
                   size="M"
                   charmKeys={['cherry', 'bow', 'pearl', 'heart', 'star']}
                 />
-                <div className="cc-image-caption">Your story, on a chain.</div>
+                {chains.length > 0 && (
+                  <div className="mt-5 flex items-center gap-2.5">
+                    {chains.slice(0, 6).map(ch => (
+                      <Link
+                        key={ch.id}
+                        href={`/charm-bar?chain=${ch.id}`}
+                        title={`${ch.name}, ${ch.color_name}`}
+                        aria-label={`Start with ${ch.name}, ${ch.color_name}`}
+                        className="h-7 w-7 rounded-full border-2 border-white ring-1 ring-ink/20 transition hover:scale-110"
+                        style={{ backgroundColor: ch.color_hex }}
+                      />
+                    ))}
+                    <span className="ml-1 text-xs text-ink/55">Tap a finish to start</span>
+                  </div>
+                )}
               </div>
             )}
           </div>
-          <div className="cc-hero-sticker"><span>Made</span><span>personal</span><b>✳</b></div>
-          <div className="cc-hero-side-label">CHARM & CHAIN — EST. FOR YOUR EVERYDAY</div>
         </div>
       </section>
 
-      {/* SHOP BY CATEGORY */}
-      <section className="cc-categories cc-section-shell">
-        <div className="cc-section-heading">
-          <div>
-            <p className="cc-kicker">FIND YOUR FAVOURITE</p>
-            <h2>What are you <em>in the mood for?</em></h2>
-          </div>
-          <Link href="/products" className="cc-text-link">See everything <ArrowUpRight size={15} /></Link>
-        </div>
-        <div className="cc-category-grid">
-          {categories.map((category, index) => (
-            <Link key={category.id} href={`/products?category=${category.slug}`} className={`cc-category cc-category-${index % 4}`}>
-              <div className="cc-category-image">
-                <ProductVisual
-                  product={{ name: category.name, image_url: null, plating: null, category_slug: category.slug }}
-                  categorySlug={category.slug}
-                />
-                <span className="cc-category-arrow"><ArrowUpRight size={18} /></span>
-              </div>
-              <div className="cc-category-meta">
-                <div><h3>{category.name}</h3><p>{categoryCounts.get(category.id) ?? 0} pieces to explore</p></div>
-                <span>0{index + 1}</span>
-              </div>
-            </Link>
-          ))}
-          <Link href="/charm-bar" className="cc-category cc-category-build">
-            <div className="cc-build-art"><span className="cc-build-spark">✳</span><span className="cc-build-word">YOUR<br /><em>design.</em></span><span className="cc-build-small">A bracelet that feels like you.</span></div>
-            <div className="cc-category-meta"><div><h3>Build your own</h3><p>{chains.length || 7} chains · {charms.length || 12} charms and counting</p></div><ArrowUpRight size={18} /></div>
-          </Link>
-        </div>
-      </section>
-
-      {/* LATEST ARRIVALS */}
-      <section className="cc-latest">
-        <div className="cc-section-shell">
-          <div className="cc-section-heading cc-latest-heading">
-            <div><p className="cc-kicker">JUST LANDED</p><h2>New things to <em>love.</em></h2></div>
-            <Link href="/products" className="cc-button cc-button-outline">Shop all pieces <ArrowUpRight size={15} /></Link>
-          </div>
-          <div className="cc-product-rail">
-            {featured.map((product, index) => (
-              <article key={product.id} className="cc-product">
-                <Link href={`/products/${product.slug}`} className="cc-product-image">
-                  <ProductVisual product={product} />
-                  <span className="cc-product-number">0{index + 1}</span>
-                  <span className="cc-product-view">Take a closer look <ArrowUpRight size={14} /></span>
-                </Link>
-                <div className="cc-product-info">
-                  <div><p className="cc-product-category">{product.category_name || 'THE COLLECTION'}</p><Link href={`/products/${product.slug}`}><h3>{product.name}</h3></Link></div>
-                  <div className="cc-product-buy"><span>{formatPKR(product.price)}</span><AddToCartButton product={product} variant="compact" /></div>
+      {/* 5. Trust points */}
+      <section className="border-b border-sand bg-pearl">
+        <ul className="mx-auto grid max-w-7xl gap-y-8 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:py-16">
+          {TRUST_POINTS.map((t, i) => {
+            const Icon = TRUST_ICONS[t.icon];
+            return (
+              <li key={t.title} className={`flex gap-4 lg:px-8 ${i > 0 ? 'lg:border-l lg:border-sand' : 'lg:pl-0'}`}>
+                <Icon className="mt-0.5 h-7 w-7 shrink-0 text-wine" strokeWidth={1.5} />
+                <div>
+                  <h3 className="font-serif text-xl font-semibold text-ink">{t.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-ink/65">{t.text}</p>
                 </div>
-              </article>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* 6. Testimonials */}
+      <section className="bg-sand py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionHeading title="What customers say" />
+          <ul className="grid gap-12 md:grid-cols-3 md:gap-0">
+            {TESTIMONIALS.map((t, i) => (
+              <li key={t.name} className={`md:px-8 ${i === 0 ? 'md:pl-0' : 'md:border-l md:border-ink/15'} ${i === TESTIMONIALS.length - 1 ? 'md:pr-0' : ''}`}>
+                <div className="flex gap-0.5 text-[#c8962e]" aria-label="5 out of 5 stars">
+                  {Array.from({ length: 5 }).map((_, k) => (
+                    <Star key={k} className="h-4 w-4 fill-current" />
+                  ))}
+                </div>
+                <blockquote className="mt-4 font-serif text-2xl leading-snug text-ink">{t.quote}</blockquote>
+                <p className="mt-5 text-sm font-bold text-ink">
+                  {t.name}, {t.city}
+                </p>
+                <p className="text-xs text-ink/55">{t.item}</p>
+              </li>
             ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 7. FAQs */}
+      <section id="faq" className="scroll-mt-28 bg-pearl py-20 sm:py-24">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+          <div>
+            <h2 className="font-serif text-4xl sm:text-5xl font-semibold leading-tight text-ink">Questions, answered.</h2>
+            <p className="mt-4 max-w-sm text-base leading-relaxed text-ink/65">
+              Sizing, delivery, plating. Still unsure? Message us any time, we reply 24/7.
+            </p>
           </div>
-          <div className="cc-rail-hint"><span /> DRAG TO DISCOVER MORE <ArrowRight size={13} /></div>
-        </div>
-      </section>
-
-      {/* CUSTOM BRACELET — strong colour block, not another floating card. */}
-      <section className="cc-custom">
-        <div className="cc-custom-copy">
-          <p className="cc-kicker cc-kicker-light">A LITTLE MORE YOU</p>
-          <p className="cc-custom-pretitle">Not just picked.</p>
-          <h2>Put your<br /><em>story on it.</em></h2>
-          <p className="cc-custom-description">Choose the chain. Find the charms that mean something. Put them together in an order that only makes sense to you.</p>
-          <Link href="/charm-bar" className="cc-button cc-button-light">Create your bracelet <ArrowUpRight size={16} /></Link>
-          <span className="cc-custom-foot">YOUR BRACELET. YOUR LITTLE WORLD.</span>
-        </div>
-        <div className="cc-custom-visual">
-          {siteSettings.customize_image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={siteSettings.customize_image} alt="A custom charm bracelet made personal" />
-          ) : (
-            <div className="cc-custom-preview"><BraceletPreview colorHex={heroChain?.color_hex || '#c99a52'} designStyle={heroChain?.design_style || 'paperclip'} size="M" charmKeys={['cherry', 'bow', 'pearl', 'heart', 'star']} /></div>
-          )}
-          <span className="cc-custom-caption">A keepsake in the making <span>↗</span></span>
-        </div>
-        <span className="cc-custom-outline">MAKE IT YOURS</span>
-      </section>
-
-      {/* SERVICE DETAILS */}
-      <section className="cc-service cc-section-shell">
-        <div className="cc-service-intro"><p className="cc-kicker">THE LITTLE THINGS MATTER</p><h2>From our hands<br />to <em>your hands.</em></h2></div>
-        <div className="cc-service-list">
-          <div><span className="cc-service-icon"><Headphones size={19} /></span><div><h3>Here when you need us</h3><p>Help with sizing, orders and finding your next favourite.</p></div><span className="cc-service-no">01</span></div>
-          <div><span className="cc-service-icon"><PackageCheck size={19} /></span><div><h3>Carefully on its way</h3><p>Thoughtful packing and delivery across Pakistan.</p></div><span className="cc-service-no">02</span></div>
-          <div><span className="cc-service-icon"><ShieldCheck size={19} /></span><div><h3>Checked with care</h3><p>Every piece gets a final look before it leaves us.</p></div><span className="cc-service-no">03</span></div>
-        </div>
-      </section>
-
-      {/* CUSTOMER WORDS + FAQ */}
-      <section className="cc-love-faq">
-        <div className="cc-love">
-          <p className="cc-kicker">NOT JUST OUR WORD</p>
-          <h2>Little notes<br />from <em>you.</em></h2>
-          <div className="cc-review-mark">“</div>
-          <div className="cc-review-quote">{testimonials[0].quote}</div>
-          <div className="cc-review-stars">{Array.from({ length: 5 }).map((_, i) => <Star key={i} size={13} fill="currentColor" />)}</div>
-          <div className="cc-review-by"><span>{testimonials[0].name} <i>·</i> {testimonials[0].city}</span><span>{testimonials[0].tag}</span></div>
-          <div className="cc-review-extra">{testimonials.slice(1).map(review => <div key={review.name}><span>“{review.quote}”</span><b>{review.name} · {review.city}</b></div>)}</div>
-        </div>
-        <div className="cc-faq">
-          <p className="cc-kicker">A FEW THINGS YOU MIGHT WONDER</p>
-          <h2>Good to <em>know.</em></h2>
-          <div className="cc-faq-list">
-            {faqs.map((faq, index) => (
-              <details key={faq.q} className="cc-faq-item" open={index === 0}>
-                <summary><span>{faq.q}</span><ChevronDown size={17} /></summary>
-                <p>{faq.a}</p>
+          <div className="divide-y divide-ink/15 border-y border-ink/15">
+            {FAQS.map(f => (
+              <details key={f.q} className="group py-5">
+                <summary className="flex cursor-pointer items-center justify-between gap-6 text-left">
+                  <span className="font-serif text-xl font-semibold text-ink">{f.q}</span>
+                  <Plus className="h-5 w-5 shrink-0 text-wine transition-transform duration-300 group-open:rotate-45" />
+                </summary>
+                <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink/70">{f.a}</p>
               </details>
             ))}
           </div>
         </div>
       </section>
 
-      {/* NEWSLETTER */}
-      <section className="cc-newsletter">
-        <div className="cc-newsletter-stamp">✳</div>
-        <div className="cc-newsletter-copy"><p className="cc-kicker cc-kicker-light">A LETTER FROM US</p><h2>A little lovely<br /><em>in your inbox.</em></h2><p>New pieces, styling notes and the occasional something special. No noise, promise.</p></div>
-        <div className="cc-newsletter-form"><NewsletterForm /><span>Only the good stuff. Unsubscribe whenever.</span></div>
+      {/* 8. Newsletter */}
+      <section className="on-dark bg-wine">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-4 py-14 sm:px-6 md:flex-row md:items-center">
+          <div className="max-w-md text-white">
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold leading-tight">Be first to see new pieces.</h2>
+            <p className="mt-2 text-sm text-white/75">New charms and jewelry drops, straight to your inbox.</p>
+          </div>
+          <NewsletterForm />
+        </div>
       </section>
-
-      <div className="cc-endnote"><span>CHARM & CHAIN</span><span>Made for the everyday, kept for the memories. <Sparkles size={13} /></span><span>✳</span></div>
-    </main>
+    </div>
   );
 }

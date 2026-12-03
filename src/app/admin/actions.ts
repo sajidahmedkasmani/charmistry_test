@@ -5,8 +5,8 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import bcrypt from 'bcryptjs';
 import { setSession, clearSession, requireAuth, can } from '@/lib/auth';
-import { unlink } from 'node:fs/promises';
-import path from 'node:path';
+import fs from 'fs/promises';
+import path from 'path';
 import { UPLOAD_DIR } from '@/lib/uploads';
 
 // ---------- Auth ----------
@@ -228,39 +228,24 @@ export async function updateOrderStatus(formData: FormData) {
   revalidatePath('/admin');
 }
 
-
-// ---------- Homepage media and newsletter administration ----------
+// ---------- Homepage: hero videos, images, newsletter ----------
 function cleanMediaUrl(raw: string): string | null {
-  const value = raw.trim();
-  if (/^\/media\/[a-zA-Z0-9._-]+$/.test(value)) return value;
-  try {
-    const url = new URL(value);
-    if (url.protocol === 'https:' && url.hostname) return url.toString();
-  } catch {
-    // Invalid URL.
-  }
+  const url = raw.trim();
+  if (/^\/media\/[\w.-]+$/.test(url)) return url; // uploaded through the admin
+  if (/^https:\/\/\S+$/.test(url)) return url; // external (CDN) link
   return null;
 }
 
-async function removeUploadedMedia(url: string) {
+async function removeLocalFile(url: string) {
   if (!url.startsWith('/media/')) return;
-  const filename = path.basename(url);
-  if (!filename || filename === '.' || filename === '..' || filename !== url.slice('/media/'.length)) return;
-  const [[usage]]: any = await pool.query(
-    `SELECT
-       (SELECT COUNT(*) FROM hero_videos WHERE url = ?) +
-       (SELECT COUNT(*) FROM site_settings WHERE setting_value = ?) AS total`,
-    [url, url]
-  );
-  if (Number(usage?.total ?? 0) > 0) return;
   try {
-    await unlink(path.join(UPLOAD_DIR, filename));
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    await fs.unlink(path.join(UPLOAD_DIR, path.basename(url)));
+  } catch {
+    /* already gone */
   }
 }
 
-function refreshHomepage() {
+function refreshHome() {
   revalidatePath('/');
   revalidatePath('/admin/homepage');
 }
@@ -270,50 +255,43 @@ export async function addHeroVideo(formData: FormData) {
   if (!can(me, 'edit')) return;
   const url = cleanMediaUrl(String(formData.get('url') ?? ''));
   if (!url) return;
-  const [[row]]: any = await pool.query('SELECT COALESCE(MAX(sort_order), 0) + 1 AS next_order FROM hero_videos');
-  await pool.query(
-    'INSERT INTO hero_videos (url, sort_order, is_active) VALUES (?, ?, 1)',
-    [url, Number(row.next_order)]
-  );
-  refreshHomepage();
+  const [[r]]: any = await pool.query('SELECT COALESCE(MAX(sort_order), 0) + 1 AS n FROM hero_videos');
+  await pool.query('INSERT INTO hero_videos (url, sort_order, is_active) VALUES (?, ?, 1)', [url, r.n]);
+  refreshHome();
 }
 
 export async function toggleHeroVideo(formData: FormData) {
   const me = await requireAuth('admin');
   if (!can(me, 'edit')) return;
-  const id = Number(formData.get('id'));
-  if (!Number.isSafeInteger(id) || id < 1) return;
-  await pool.query('UPDATE hero_videos SET is_active = 1 - is_active WHERE id = ?', [id]);
-  refreshHomepage();
+  await pool.query('UPDATE hero_videos SET is_active = 1 - is_active WHERE id = ?', [Number(formData.get('id'))]);
+  refreshHome();
 }
 
 export async function moveHeroVideo(formData: FormData) {
   const me = await requireAuth('admin');
   if (!can(me, 'edit')) return;
   const id = Number(formData.get('id'));
-  const direction = formData.get('dir') === 'up' ? -1 : 1;
-  if (!Number.isSafeInteger(id) || id < 1) return;
+  const dir = formData.get('dir') === 'up' ? -1 : 1;
   const [rows]: any = await pool.query('SELECT id FROM hero_videos ORDER BY sort_order ASC, id ASC');
-  const ids: number[] = rows.map((row: { id: number }) => Number(row.id));
-  const index = ids.indexOf(id);
-  const next = index + direction;
-  if (index < 0 || next < 0 || next >= ids.length) return;
-  [ids[index], ids[next]] = [ids[next], ids[index]];
-  for (let i = 0; i < ids.length; i++) {
-    await pool.query('UPDATE hero_videos SET sort_order = ? WHERE id = ?', [i + 1, ids[i]]);
+  const ids: number[] = rows.map((r: any) => r.id);
+  const i = ids.indexOf(id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  for (let k = 0; k < ids.length; k++) {
+    await pool.query('UPDATE hero_videos SET sort_order = ? WHERE id = ?', [k + 1, ids[k]]);
   }
-  refreshHomepage();
+  refreshHome();
 }
 
 export async function deleteHeroVideo(formData: FormData) {
   const me = await requireAuth('admin');
   if (!can(me, 'delete')) return;
   const id = Number(formData.get('id'));
-  if (!Number.isSafeInteger(id) || id < 1) return;
   const [[row]]: any = await pool.query('SELECT url FROM hero_videos WHERE id = ?', [id]);
   await pool.query('DELETE FROM hero_videos WHERE id = ?', [id]);
-  if (row?.url) await removeUploadedMedia(String(row.url));
-  refreshHomepage();
+  if (row?.url) await removeLocalFile(row.url);
+  refreshHome();
 }
 
 export async function saveCustomizeImage(formData: FormData) {
@@ -321,34 +299,27 @@ export async function saveCustomizeImage(formData: FormData) {
   if (!can(me, 'edit')) return;
   const url = cleanMediaUrl(String(formData.get('url') ?? ''));
   if (!url) return;
-  const [[old]]: any = await pool.query(
-    "SELECT setting_value FROM site_settings WHERE setting_key = 'customize_image'"
-  );
+  const [[old]]: any = await pool.query("SELECT setting_value FROM site_settings WHERE setting_key = 'customize_image'");
   await pool.query(
-    `INSERT INTO site_settings (setting_key, setting_value) VALUES ('customize_image', ?)
-     ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`,
+    "INSERT INTO site_settings (setting_key, setting_value) VALUES ('customize_image', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)",
     [url]
   );
-  if (old?.setting_value && old.setting_value !== url) await removeUploadedMedia(String(old.setting_value));
-  refreshHomepage();
+  if (old?.setting_value && old.setting_value !== url) await removeLocalFile(old.setting_value);
+  refreshHome();
 }
 
 export async function removeCustomizeImage() {
   const me = await requireAuth('admin');
   if (!can(me, 'delete')) return;
-  const [[old]]: any = await pool.query(
-    "SELECT setting_value FROM site_settings WHERE setting_key = 'customize_image'"
-  );
+  const [[old]]: any = await pool.query("SELECT setting_value FROM site_settings WHERE setting_key = 'customize_image'");
   await pool.query("DELETE FROM site_settings WHERE setting_key = 'customize_image'");
-  if (old?.setting_value) await removeUploadedMedia(String(old.setting_value));
-  refreshHomepage();
+  if (old?.setting_value) await removeLocalFile(old.setting_value);
+  refreshHome();
 }
 
 export async function deleteSubscriber(formData: FormData) {
   const me = await requireAuth('admin');
   if (!can(me, 'delete')) return;
-  const id = Number(formData.get('id'));
-  if (!Number.isSafeInteger(id) || id < 1) return;
-  await pool.query('DELETE FROM newsletter_subscribers WHERE id = ?', [id]);
+  await pool.query('DELETE FROM newsletter_subscribers WHERE id = ?', [Number(formData.get('id'))]);
   revalidatePath('/admin/subscribers');
 }

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import StorefrontShell from '@/components/StorefrontShell';
+import StoreFooter from '@/components/StoreFooter';
 
 const displayFont = Cormorant_Garamond({
   subsets: ['latin'],
@@ -25,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${displayFont.variable} ${bodyFont.variable}`}>
       <body className="min-h-screen bg-[#faf7f2] text-[#231115] antialiased">
-        <StorefrontShell>{children}</StorefrontShell>
+        <StorefrontShell footer={<StoreFooter />}>{children}</StorefrontShell>
       </body>
     </html>
   );
