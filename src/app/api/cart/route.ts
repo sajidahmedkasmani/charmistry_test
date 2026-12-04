@@ -3,7 +3,7 @@ import type { BraceletSizeCode, PlacedCharmData } from '@/lib/types';
 
 export type CartItem = {
   id: string;
-  type: 'product' | 'custom_bracelet';
+  type: 'product' | 'custom_bracelet' | 'custom_locket';
   name: string;
   total: number;
   productId?: number | null;
@@ -20,6 +20,12 @@ export type CartItem = {
   sizeExtra?: number;
   placedCharms?: PlacedCharmData[];
   charms?: string[];
+  pendantType?: string;
+  finish?: string;
+  finishHex?: string;
+  engraving?: string;
+  engravingFont?: string;
+  chainStyle?: string;
   quantity?: number;
 };
 
@@ -54,7 +60,6 @@ export async function POST(req: NextRequest) {
   const cart = readCart(req);
   const incoming = body.item as Omit<CartItem, 'id'>;
 
-  // Merge duplicate standard products by productId
   if (incoming.type === 'product' && incoming.productId) {
     const existing = cart.find(c => c.type === 'product' && c.productId === incoming.productId);
     if (existing) {

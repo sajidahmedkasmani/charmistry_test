@@ -333,11 +333,11 @@ export default function CharmBar({
   const bailColor = selectedChain?.color_hex || '#d4af37';
 
   return (
-    <div className="space-y-8">
-      {/* Main 3-column Atelier Grid */}
-      <div className="grid gap-6 lg:grid-cols-[340px_1fr_320px] items-start">
+    <div className="space-y-6 sm:space-y-8 pb-4">
+      {/* Mobile flow: Chain → Live Preview → Charms → Order Summary. Desktop keeps the atelier columns. */}
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[320px_minmax(0,1fr)_340px] items-start">
         {/* ================= LEFT: CHARM TRAY ================= */}
-        <section className="rounded-3xl border border-[#e8d9cb] bg-white p-5 shadow-[0_18px_50px_-24px_rgba(45,15,24,0.18)]">
+        <section className="order-3 lg:order-3 lg:col-start-3 lg:row-start-1 rounded-3xl border border-[#e8d9cb] bg-white p-4 sm:p-5 shadow-[0_18px_50px_-24px_rgba(45,15,24,0.18)]">
           <div className="flex items-center justify-between mb-3">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9b6c2c]">
@@ -350,19 +350,26 @@ export default function CharmBar({
             </span>
           </div>
           <p className="text-xs text-[#6f575c] mb-4">
-            Tap any charm to snap it onto your chain, or drag &amp; drop to place it exactly where you want.
+            Tap a charm to add it on mobile, or drag &amp; drop on desktop to place it exactly where you want.
           </p>
 
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 gap-2 sm:gap-2.5">
             {charms.map(c => {
               const count = placed.filter(p => p.id === c.svg_key).length;
               return (
                 <button
                   type="button"
                   key={c.id}
-                  onPointerDown={e => startDrag(e, c.svg_key, false)}
+                  onPointerDown={e => {
+                    // Touch users scroll the tray normally and add charms with a tap.
+                    // Mouse users retain the desktop drag-and-drop interaction.
+                    if (e.pointerType !== 'touch') startDrag(e, c.svg_key, false);
+                  }}
+                  onClick={() => {
+                    if (window.matchMedia('(max-width: 1023px)').matches) addCharmByClick(c.svg_key);
+                  }}
                   title={`${c.name} — ${formatPKR(c.price)}`}
-                  className="group relative flex flex-col items-center justify-between rounded-2xl border border-[#efe3d6] bg-[radial-gradient(circle_at_50%_30%,#fffdf9,#f7ede2)] p-2.5 pt-3 pb-2 cursor-grab active:cursor-grabbing select-none hover:-translate-y-0.5 hover:border-[#d4af37] hover:shadow-md transition-all touch-none"
+                  className="group relative flex min-h-[108px] flex-col items-center justify-between rounded-2xl border border-[#efe3d6] bg-[radial-gradient(circle_at_50%_30%,#fffdf9,#f7ede2)] p-2 pt-3 pb-2 sm:p-2.5 sm:pt-3 cursor-pointer sm:cursor-grab sm:active:cursor-grabbing select-none hover:-translate-y-0.5 hover:border-[#d4af37] hover:shadow-md transition-all touch-pan-y"
                 >
                   <div className="text-[32px] leading-none transition-transform group-hover:scale-110">
                     <CharmSvg id={c.svg_key} emoji={c.emoji} bailColor={bailColor} />
@@ -385,7 +392,7 @@ export default function CharmBar({
         </section>
 
         {/* ================= CENTER: LIVE STUDIO STAGE ================= */}
-        <section className="rounded-3xl border border-[#e6d5c5] bg-white p-5 sm:p-6 shadow-[0_24px_60px_-24px_rgba(45,15,24,0.2)]">
+        <section className="order-2 lg:order-2 lg:col-start-2 lg:row-start-1 rounded-3xl border border-[#e6d5c5] bg-white p-4 sm:p-5 lg:p-6 shadow-[0_24px_60px_-24px_rgba(45,15,24,0.2)]">
           {/* Studio Top Header */}
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#f0e4d8]">
             <div>
@@ -459,8 +466,14 @@ export default function CharmBar({
                 <div
                   key={c.uid}
                   onPointerDown={e => {
+                    if (e.pointerType === 'touch') return;
                     setPlaced(p => p.filter(x => x.uid !== c.uid));
                     startDrag(e, c.id, true);
+                  }}
+                  onClick={() => {
+                    if (window.matchMedia('(max-width: 1023px)').matches) {
+                      setPlaced(p => p.filter(x => x.uid !== c.uid));
+                    }
                   }}
                   onDoubleClick={() => setPlaced(p => p.filter(x => x.uid !== c.uid))}
                   title={`${charm.name} — Drag to move or double-click to remove`}
@@ -477,7 +490,7 @@ export default function CharmBar({
             {placed.length === 0 && (
               <div className="absolute inset-x-0 top-[44%] flex flex-col items-center justify-center pointer-events-none px-4 text-center">
                 <span className="rounded-full bg-white/85 backdrop-blur-sm border border-[#e4d3c2] px-4 py-2 text-xs font-semibold text-[#5c2c37] shadow-sm">
-                  Tap or drag charms from the tray onto your chain ↓
+                  Choose charms below to build your bracelet
                 </span>
               </div>
             )}
@@ -531,9 +544,9 @@ export default function CharmBar({
         </section>
 
         {/* ================= RIGHT: CHAIN, COLOR, SIZE & ORDER SUMMARY ================= */}
-        <section className="space-y-4">
+        <section className="contents lg:order-1 lg:col-start-1 lg:row-start-1 lg:block">
           {/* Step 1: Chain Finish / Color & Design */}
-          <div className="rounded-3xl border border-[#e8d9cb] bg-white p-5 shadow-[0_18px_50px_-24px_rgba(45,15,24,0.18)] space-y-4">
+          <div className="order-1 rounded-3xl border border-[#e8d9cb] bg-white p-4 sm:p-5 shadow-[0_18px_50px_-24px_rgba(45,15,24,0.18)] space-y-4">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9b6c2c]">
                 Step 01 · Base Chain
@@ -584,7 +597,7 @@ export default function CharmBar({
             </div>
 
             {/* Dynamic Chain Design List */}
-            <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
+            <div className="space-y-2 max-h-[220px] sm:max-h-[260px] overflow-y-auto overscroll-contain pr-1">
               {filteredChains.map(c => {
                 const active = selectedChain?.id === c.id;
                 const cPrice = Number(c.base_price) + Number(c.extra_price);
@@ -677,7 +690,7 @@ export default function CharmBar({
           </div>
 
           {/* Step 3: Live Order Register & CTA */}
-          <div className="rounded-3xl bg-[#231115] text-white p-5 shadow-[0_20px_50px_-20px_rgba(35,17,21,0.5)]">
+          <div className="order-4 rounded-3xl bg-[#231115] text-white p-4 sm:p-5 shadow-[0_20px_50px_-20px_rgba(35,17,21,0.5)]">
             <div className="flex items-baseline justify-between">
               <span className="text-[11px] uppercase tracking-[0.2em] text-[#e7c98f] font-bold">
                 Estimated Total
@@ -733,7 +746,7 @@ export default function CharmBar({
       {/* ================= BOX IT UP REVIEW MODAL ================= */}
       {closed && selectedChain && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm grid place-items-center z-50 p-4">
-          <div className="bg-[#fffdf9] text-[#231115] rounded-3xl border border-[#e7d7c7] p-6 w-full max-w-md shadow-2xl">
+          <div className="bg-[#fffdf9] text-[#231115] rounded-3xl border border-[#e7d7c7] p-5 sm:p-6 w-full max-w-md max-h-[90dvh] overflow-y-auto shadow-2xl">
             <div className="text-center border-b border-dashed border-[#dac7b5] pb-4">
               <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#9b6c2c]">
                 Charmistry Atelier Slip

@@ -1,34 +1,55 @@
 import Link from 'next/link';
-import { Check, Headphones, Truck, Banknote, ShieldCheck } from 'lucide-react';
+import { Check, Headphones, Truck, Banknote, ShieldCheck, Plus, Star, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { getCategories, getChains, getCharms, getLatestProducts, getProducts, getHeroVideos, getSiteSettings } from '@/lib/data';
 import { formatPKR } from '@/lib/bracelet-config';
 import { BraceletPreview } from '@/components/CharmBar/BraceletPreview';
+import { CategoryArt } from '@/components/ProductVisual';
 import HeroSection from '@/components/home/HeroSection';
-import Marquee from '@/components/home/Marquee';
-import CategoryList from '@/components/home/CategoryList';
 import ProductSlider from '@/components/home/ProductSlider';
-import TestimonialSlider from '@/components/home/TestimonialSlider';
-import FaqList from '@/components/home/FaqList';
 import NewsletterForm from '@/components/home/NewsletterForm';
-import Magnetic from '@/components/home/Magnetic';
-import { Reveal, SplitText } from '@/components/home/Reveal';
-import { GoldDefs, GoldHeart, GoldStar, Pearl, Hoop } from '@/components/home/Decor';
+import Ticker from '@/components/home/Ticker';
+import Reveal from '@/components/Reveal';
+import CategorySlider from '@/components/home/CategorySlider';
+import CustomizeInfo from '@/components/CustomizeInfo';
+// import { Reveal, SplitText } from '@/components/Reveal';
 import { TRUST_POINTS, TESTIMONIALS, FAQS } from '@/lib/home-content';
 
 export const dynamic = 'force-dynamic';
 
 const TRUST_ICONS = { support: Headphones, delivery: Truck, cod: Banknote, quality: ShieldCheck };
-const TICKER = ['Free velvet gift box', 'Cash on delivery', 'Delivery in 2 days', 'Tarnish-resistant 18K plating', 'Design your own bracelet', '24/7 support'];
+const ARCH_TINTS = ['bg-blush', 'bg-sand', 'bg-[#e9e4dd]', 'bg-[#efe3cb]', 'bg-[#eadfd8]', 'bg-[#e5e0d2]'];
+
+const TICKER_ITEMS = [
+  'Handmade to order', '18K gold plated', 'Tarnish resistant', 'Cash on delivery',
+  'Free velvet gift box', 'Ships in 24 hours', 'Charm bar — build your own',
+];
+
+
+
+
+function SectionHeading({ index, title, text, href, linkLabel }: { index: string; title: string; text?: string; href?: string; linkLabel?: string }) {
+  return (
+    <Reveal className="mb-12 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div className="max-w-xl">
+        <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.35em] text-wine">
+          <span className="h-px w-8 bg-wine" /> {index}
+        </p>
+        <h2 className="mt-4 font-serif text-4xl font-medium leading-[1.05] tracking-tight text-ink sm:text-5xl">{title}</h2>
+        {text && <p className="mt-4 text-base leading-relaxed text-ink/60">{text}</p>}
+      </div>
+      {href && (
+        <Link href={href} className="group inline-flex items-center gap-2 text-sm font-bold text-wine">
+          <span className="link-draw">{linkLabel}</span>
+          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </Link>
+      )}
+    </Reveal>
+  );
+}
 
 export default async function HomePage() {
   const [videos, categories, allProducts, latest, chains, charms, settings] = await Promise.all([
-    getHeroVideos(),
-    getCategories(),
-    getProducts(),
-    getLatestProducts(10),
-    getChains(),
-    getCharms(),
-    getSiteSettings(),
+    getHeroVideos(), getCategories(), getProducts(), getLatestProducts(10), getChains(), getCharms(), getSiteSettings(),
   ]);
 
   const counts = new Map<number, number>();
@@ -38,65 +59,130 @@ export default async function HomePage() {
   const fromPrice = chains.length ? Math.min(...chains.map(c => Number(c.base_price) + Number(c.extra_price))) : null;
   const customizeImage = settings.customize_image;
 
-  const customizeFacts = [
-    chains.length ? `${chains.length} chain styles and finishes` : null,
-    charms.length ? `${charms.length} charms to choose from` : null,
-    fromPrice ? `Starting from ${formatPKR(fromPrice)}` : null,
-    'Free velvet gift box with every custom bracelet',
-  ].filter((t): t is string => !!t);
-
   return (
-    <div className="overflow-x-clip">
-      <GoldDefs />
-
-      {/* 1. Hero */}
+    <div id="top" className="overflow-x-hidden">
       <HeroSection videos={videos.map(v => v.url)} />
-      <Marquee items={TICKER} />
+      {/* <Ticker items={TICKER_ITEMS} /> */}
 
-      {/* 2. Categories */}
-      {categories.length > 0 && (
-        <section className="bg-cream py-24 sm:py-32">
+      {/* Categories */}
+      {/* {categories.length > 0 && (
+        <section className="bg-pearl py-20 sm:py-28">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
-              <SplitText text="Shop by category" className="font-editorial text-[clamp(3rem,7vw,6rem)] leading-none text-ink" />
-              <Reveal delay={200}>
-                <Link href="/products" className="text-sm font-bold text-wine underline decoration-wine/30 underline-offset-4 hover:decoration-wine">
-                  View all jewelry
-                </Link>
-              </Reveal>
-            </div>
-            <CategoryList items={categories.map(c => ({ id: c.id, name: c.name, slug: c.slug, count: counts.get(c.id) ?? 0 }))} />
+            <SectionHeading index="01 — Categories" title="Shop by category" href="/products" linkLabel="View all jewelry" />
+            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-12">
+              {categories.map((cat, i) => {
+                const n = counts.get(cat.id) ?? 0;
+                return (
+                  <Reveal key={cat.id} delay={Math.min(i * 0.07, 0.35)} className="w-[calc(50%-10px)] sm:w-[calc(33.333%-14px)] lg:w-[calc(16.666%-17px)]">
+                    <Link href={`/products?category=${cat.slug}`} className="group block text-center">
+                      <div className={`card-img-zoom relative grid aspect-[3/4] place-items-center overflow-hidden rounded-t-full rounded-b-3xl transition-shadow duration-500 group-hover:shadow-[0_30px_60px_-25px_rgba(32,20,16,0.35)] ${ARCH_TINTS[i % ARCH_TINTS.length]}`}>
+                        <span className="absolute left-1/2 top-5 -translate-x-1/2 font-serif text-sm italic text-ink/35">
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                        <div className="scale-110 transition-transform duration-700 group-hover:-translate-y-2">
+                          <CategoryArt slug={cat.slug} />
+                        </div>
+                      </div>
+                      <h3 className="mt-5 font-serif text-xl font-semibold text-ink transition-colors group-hover:text-wine">{cat.name}</h3>
+                      <p className="text-xs text-ink/50">{n} piece{n === 1 ? '' : 's'}</p>
+                    </Link>
+                  </Reveal>
+                );
+              })}
+            </ul>
           </div>
         </section>
-      )}
+      )} */}
 
-      {/* 3. Latest products */}
-      {latest.length > 0 && (
-        <section id="new" className="on-dark relative scroll-mt-24 overflow-hidden bg-night py-24 text-white sm:py-32">
-          <div aria-hidden="true" className="aurora absolute -right-[15%] -top-[20%] h-[50vw] w-[50vw] rounded-full bg-[#8c1c3a] opacity-40 blur-[120px]" />
-          <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <SplitText text="New arrivals" className="font-editorial text-[clamp(3rem,7vw,6rem)] leading-none" />
-                <Reveal delay={150}>
-                  <p className="mt-4 max-w-md text-white/65">Fresh from the studio. Drag, swipe or use the arrows.</p>
-                </Reveal>
-              </div>
-              <Reveal delay={200}>
-                <Link href="/products" className="text-sm font-bold text-gilt underline decoration-gilt/40 underline-offset-4 hover:decoration-gilt">
-                  Shop everything
-                </Link>
-              </Reveal>
-            </div>
-            <Reveal delay={100}>
-              <ProductSlider products={latest} />
+      {/* Categories */}
+      {categories.length > 0 && (
+        <section className="bg-pearl py-20 sm:py-28">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <SectionHeading index="01 — Categories" title="Shop by category" href="/products" linkLabel="View all jewelry" />
+            <Reveal>
+              <CategorySlider
+                categories={categories.map(cat => ({
+                  ...cat,
+                  count: counts.get(cat.id) ?? 0,
+                }))}
+              />
             </Reveal>
           </div>
         </section>
       )}
 
+
+
+      {/* New arrivals */}
+      {latest.length > 0 && (
+        <section id="new" className="scroll-mt-28 bg-white py-20 sm:py-28">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <SectionHeading index="02 — Just landed" title="New arrivals" text="The latest pieces to join the collection." href="/products" linkLabel="Shop everything" />
+            <Reveal><ProductSlider products={latest} /></Reveal>
+          </div>
+        </section>
+      )}
+
+      {/* Customize */}
+      {/* <section className="on-dark relative overflow-hidden bg-ink py-20 text-pearl sm:py-28">
+        <div aria-hidden="true" className="absolute -left-40 top-0 h-[30rem] w-[30rem] rounded-full bg-wine/25 blur-3xl" />
+        <div aria-hidden="true" className="absolute -bottom-40 -right-20 h-[26rem] w-[26rem] rounded-full bg-gilt/15 blur-3xl" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:gap-24">
+          <Reveal>
+            <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.35em] text-gilt">
+              <span className="h-px w-8 bg-gilt" /> 03 — The charm bar
+            </p>
+            <h2 className="mt-5 font-serif text-4xl font-medium leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+              Design a bracelet that is <em className="italic text-gilt">only</em> yours.
+            </h2>
+            <p className="mt-6 max-w-lg text-base leading-relaxed text-pearl/65 sm:text-lg">
+              Pick a chain finish, choose size S, M or L, then place up to 9 charms exactly where you want them. We assemble it by hand and send it in a velvet gift box.
+            </p>
+            <ul className="mt-7 space-y-3 text-sm text-pearl/80">
+              {[
+                chains.length ? `${chains.length} chain styles and finishes` : null,
+                charms.length ? `${charms.length} charms to choose from` : null,
+                fromPrice ? `Starting from ${formatPKR(fromPrice)}` : null,
+                'Free velvet gift box with every custom bracelet',
+              ].filter((t): t is string => !!t).map(t => (
+                <li key={t} className="flex items-center gap-3">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gilt/20">
+                    <Check className="h-3.5 w-3.5 text-gilt" />
+                  </span>
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <Link href="/charm-bar" className="btn-gold group mt-10 inline-flex items-center gap-3 rounded-full bg-gilt px-9 py-4 text-sm font-bold text-ink transition-colors hover:bg-gilt-light">
+              Customize your bracelet
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1.5" />
+            </Link>
+          </Reveal>
+
+          <Reveal delay={0.15}>
+            {customizeImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={customizeImage} alt="A custom charm bracelet made in our studio" className="hero-zoom aspect-[4/5] w-full rounded-t-[999px] rounded-b-[32px] object-cover shadow-2xl" />
+            ) : (
+              <div className="float-soft rounded-t-[999px] rounded-b-[32px] border border-white/10 bg-white/5 p-6 backdrop-blur sm:p-10">
+                <BraceletPreview colorHex={previewChain?.color_hex || '#c9a24b'} designStyle={previewChain?.design_style || 'paperclip'} size="M" charmKeys={['cherry', 'bow', 'pearl', 'heart', 'star']} />
+                {chains.length > 0 && (
+                  <div className="mt-6 flex items-center gap-3">
+                    {chains.slice(0, 6).map(ch => (
+                      <Link key={ch.id} href={`/charm-bar?chain=${ch.id}`} title={`${ch.name}, ${ch.color_name}`} aria-label={`Start with ${ch.name}, ${ch.color_name}`}
+                        className="h-8 w-8 rounded-full border-2 border-ink ring-1 ring-white/30 transition-transform hover:scale-125" style={{ backgroundColor: ch.color_hex }} />
+                    ))}
+                    <span className="ml-1 text-xs text-pearl/50">Tap a finish to start</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </Reveal>
+        </div>
+      </section> */}
+
       {/* 4. Customize */}
-      <section className="on-dark relative overflow-hidden bg-[linear-gradient(160deg,#4a0f1d_0%,#2a0a14_55%,#12060b_100%)] py-24 text-white sm:py-32">
+      {/* <section className="on-dark relative overflow-hidden bg-[linear-gradient(160deg,#4a0f1d_0%,#2a0a14_55%,#12060b_100%)] py-24 text-white sm:py-32">
         <p aria-hidden="true" className="text-outline pointer-events-none absolute -top-4 left-0 opacity-60 w-full select-none whitespace-nowrap text-center font-editorial text-[22vw] leading-none">
           Charm bar
         </p>
@@ -181,56 +267,88 @@ export default async function HomePage() {
             )}
           </Reveal>
         </div>
-      </section>
+      </section> */}
 
-      {/* 5. Trust points */}
-      <section className="bg-cream py-20 sm:py-24">
-        <ul className="mx-auto grid max-w-7xl gap-10 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:gap-0">
+      <CustomizeInfo />
+
+      {/* Trust */}
+      <section className="border-b border-sand bg-pearl">
+        <ul className="mx-auto grid max-w-7xl gap-y-10 px-4 py-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           {TRUST_POINTS.map((t, i) => {
             const Icon = TRUST_ICONS[t.icon];
             return (
-              <Reveal as="li" key={t.title} delay={i * 110} className={`group lg:px-8 ${i > 0 ? 'lg:border-l lg:border-ink/15' : 'lg:pl-0'}`}>
-                <span className="grid h-16 w-16 place-items-center rounded-full border border-brass/40 text-brass transition duration-500 group-hover:-translate-y-1 group-hover:border-wine group-hover:bg-wine group-hover:text-white">
-                  <Icon className="h-7 w-7" strokeWidth={1.5} />
+              <Reveal key={t.title} delay={i * 0.08} className={`flex gap-4 lg:px-8 ${i > 0 ? 'lg:border-l lg:border-sand' : 'lg:pl-0'}`}>
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-wine/10">
+                  <Icon className="h-5.5 w-5.5 text-wine" strokeWidth={1.6} />
                 </span>
-                <h3 className="mt-5 font-editorial text-3xl text-ink">{t.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink/65">{t.text}</p>
+                <div>
+                  <h3 className="font-serif text-xl font-semibold text-ink">{t.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-ink/60">{t.text}</p>
+                </div>
               </Reveal>
             );
           })}
         </ul>
       </section>
 
-      {/* 6. Testimonials */}
-      <section className="on-dark relative overflow-hidden bg-night py-24 text-white sm:py-32">
-        <div aria-hidden="true" className="aurora absolute -left-[15%] bottom-[-30%] h-[50vw] w-[50vw] rounded-full bg-[#8c1c3a] opacity-40 blur-[120px]" />
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-          <TestimonialSlider items={TESTIMONIALS} />
+      {/* Testimonials */}
+      <section className="bg-blush py-20 sm:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionHeading index="04 — Reviews" title="What customers say" />
+          <ul className="grid gap-12 md:grid-cols-3 md:gap-0">
+            {TESTIMONIALS.map((t, i) => (
+              <Reveal key={t.name} delay={i * 0.1} className={`md:px-9 ${i === 0 ? 'md:pl-0' : 'md:border-l md:border-ink/15'} ${i === TESTIMONIALS.length - 1 ? 'md:pr-0' : ''}`}>
+                <span aria-hidden="true" className="font-serif text-6xl leading-none text-wine/25">&ldquo;</span>
+                <div className="flex gap-0.5 text-brass" aria-label="5 out of 5 stars">
+                  {Array.from({ length: 5 }).map((_, k) => <Star key={k} className="h-4 w-4 fill-current" />)}
+                </div>
+                <blockquote className="mt-4 font-serif text-[22px] leading-snug text-ink">{t.quote}</blockquote>
+                <p className="mt-6 text-sm font-bold text-ink">{t.name}, {t.city}</p>
+                <p className="text-xs text-ink/50">{t.item}</p>
+              </Reveal>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* 7. FAQs */}
-      <section id="faq" className="relative scroll-mt-24 overflow-hidden bg-pearl py-24 sm:py-32">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.7fr] lg:gap-20">
-          <div className="lg:sticky lg:top-32 lg:self-start">
-            <SplitText text="Questions, answered." className="font-editorial text-[clamp(3rem,6vw,5.2rem)] leading-[0.98] text-ink" />
-            <Reveal delay={200}>
-              <p className="mt-5 max-w-sm leading-relaxed text-ink/65">Sizing, delivery, plating. Still unsure? Message us any time, we reply 24/7.</p>
-            </Reveal>
-          </div>
-          <Reveal delay={150}>
-            <FaqList items={FAQS} />
+      {/* FAQs */}
+      <section id="faq" className="scroll-mt-28 bg-pearl py-20 sm:py-28">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
+          <Reveal>
+            <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.35em] text-wine">
+              <span className="h-px w-8 bg-wine" /> 05 — Help
+            </p>
+            <h2 className="mt-4 font-serif text-4xl font-medium leading-tight tracking-tight text-ink sm:text-5xl">Questions, <em className="italic text-wine">answered.</em></h2>
+            <p className="mt-4 max-w-sm text-base leading-relaxed text-ink/60">Sizing, delivery, plating. Still unsure? Message us any time, we reply 24/7.</p>
+          </Reveal>
+          <Reveal delay={0.1} className="divide-y divide-ink/10 border-y border-ink/10">
+            {FAQS.map((f, i) => (
+              <details key={f.q} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-left">
+                  <span className="flex items-baseline gap-4">
+                    <span className="font-serif text-sm italic text-wine/60">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="font-serif text-xl font-semibold text-ink">{f.q}</span>
+                  </span>
+                  <Plus className="h-5 w-5 shrink-0 text-wine transition-transform duration-500 group-open:rotate-45" />
+                </summary>
+                <div className="faq-body"><div><p className="pt-4 pl-9 max-w-2xl text-base leading-relaxed text-ink/65">{f.a}</p></div></div>
+              </details>
+            ))}
           </Reveal>
         </div>
       </section>
 
-      {/* 8. Newsletter */}
-      <section className="bg-[linear-gradient(110deg,#d9a93f,#f3dc9d_50%,#d9a93f)] py-20 text-ink sm:py-28">
-        <div className="mx-auto grid max-w-7xl items-end gap-10 px-4 sm:px-6 lg:grid-cols-[1.3fr_1fr]">
-          <SplitText text="First look at every new drop." className="font-editorial text-[clamp(3rem,7vw,6.4rem)] leading-[0.95]" />
-          <Reveal delay={200}>
-            <p className="mb-5 max-w-md text-base text-ink/75">New charms and jewelry, straight to your inbox before anyone else.</p>
-            <NewsletterForm />
+      {/* Newsletter */}
+      <section className="on-dark relative overflow-hidden bg-wine py-20 sm:py-24">
+        <div aria-hidden="true" className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-gilt/20 blur-3xl" />
+        <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
+          <Reveal>
+            <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-gilt-light">The insiders list</p>
+            <h2 className="mt-4 font-serif text-4xl font-medium leading-tight text-white sm:text-5xl">
+              Be first to see <em className="italic text-gilt-light">new</em> pieces.
+            </h2>
+            <p className="mx-auto mt-4 max-w-md text-sm text-white/70">New charms and jewelry drops, straight to your inbox. No spam, only shine.</p>
+            <div className="mt-9 flex justify-center"><NewsletterForm /></div>
           </Reveal>
         </div>
       </section>
