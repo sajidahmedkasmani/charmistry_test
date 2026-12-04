@@ -1,11 +1,12 @@
 // import { getCharms, getChains } from '@/lib/data';
+import Link from 'next/link';
 import CharmBar from '@/components/CharmBar/CharmBar';
 import { Sparkles, ShieldCheck, Gift } from 'lucide-react';
 import Reveal from '@/components/Reveal';
 import { BraceletPreview } from '@/components/CharmBar/BraceletPreview';
 import { getCategories, getChains, getCharms, getLatestProducts, getProducts, getHeroVideos, getSiteSettings } from '@/lib/data';
 import { formatPKR } from '@/lib/bracelet-config';
-import { Link, Check, Headphones, Truck, Banknote, Plus, Star, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { Check, Headphones, Truck, Banknote, Plus, Star, ArrowRight, ArrowUpRight } from 'lucide-react';
 
 
 export const dynamic = 'force-dynamic';
