@@ -9,10 +9,12 @@ export default function AddToCartButton({
   product,
   quantity = 1,
   variant = 'full',
+  tone = 'light',
 }: {
   product: Product;
   quantity?: number;
   variant?: 'full' | 'compact';
+  tone?: 'light' | 'dark';
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -55,7 +57,7 @@ export default function AddToCartButton({
         type="button"
         onClick={handleAdd}
         disabled={loading}
-        className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#231115] px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#6d172b] transition disabled:opacity-60"
+        className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition disabled:opacity-60 ${tone === 'dark' ? 'bg-[#e7c98f] text-[#231115] hover:bg-white' : 'bg-[#231115] text-white hover:bg-[#6d172b]'}`}
       >
         {added ? <Check className="w-3.5 h-3.5 text-[#f7dca1]" /> : <ShoppingBag className="w-3.5 h-3.5" />}
         {added ? 'Added' : loading ? '...' : 'Add'}

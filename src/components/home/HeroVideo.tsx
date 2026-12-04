@@ -31,7 +31,7 @@ export default function HeroVideo({ sources, children }: { sources: string[]; ch
   }, [active, paused]);
 
   return (
-    <section className="on-dark relative isolate overflow-hidden bg-ink min-h-[min(82svh,760px)] flex items-end">
+    <section className="on-dark relative isolate -mt-[100px] flex min-h-[100svh] items-end overflow-hidden bg-night pt-[100px]">
       {sources.map((src, i) => (
         <video
           key={src}
@@ -54,10 +54,10 @@ export default function HeroVideo({ sources, children }: { sources: string[]; ch
       ))}
 
       {/* keeps white text readable on any footage */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1a0a0f]/80 via-[#1a0a0f]/40 to-[#1a0a0f]/5" />
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-[#1a0a0f]/60 to-transparent" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#12060b]/85 via-[#12060b]/45 to-[#12060b]/10" />
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-[#12060b]/75 to-transparent" />
 
-      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 pb-16 pt-28 sm:pb-20">{children}</div>
+      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 pb-20 pt-32 sm:pb-24">{children}</div>
 
       <div className="absolute bottom-5 right-4 sm:right-6 flex items-center gap-3">
         {multiple && (
