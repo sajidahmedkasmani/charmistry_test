@@ -86,25 +86,31 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               ? custom.placedCharms
               : (custom?.charms ?? []).map(k => ({ svg_key: k, name: k, emoji: null, price: 0, a: 1.57 }));
 
+          const isCustomPiece = item.item_type === 'custom_bracelet' || item.item_type === 'custom_necklace';
+          const isNecklace = item.item_type === 'custom_necklace' || custom?.jewelryType === 'necklace';
+
           return (
             <Glass key={item.id} className="p-5 sm:p-6" delay={0.12}>
               <div className="flex flex-wrap items-start justify-between gap-2 border-b border-white/10 pb-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-lg font-bold">{item.name}</span>
-                    {item.item_type === 'custom_bracelet' && <Chip tone="gold">Custom bracelet</Chip>}
+                    {isCustomPiece && (
+                      <Chip tone="gold">{isNecklace ? 'Custom necklace' : 'Custom bracelet'}</Chip>
+                    )}
                   </div>
                   <p className="adm-dim mt-0.5 text-xs">Quantity {item.quantity ?? 1}</p>
                 </div>
                 <span className="text-lg font-bold text-[color:var(--a-gold)]">{formatPKR(item.price)}</span>
               </div>
 
-              {item.item_type === 'custom_bracelet' && custom && (
+              {isCustomPiece && custom && (
                 <div className="mt-5 grid items-start gap-6 lg:grid-cols-[360px_1fr]">
                   <div>
                     <p className="adm-dim mb-2 text-xs font-bold">Exact layout built by the customer</p>
                     <div className="overflow-hidden rounded-2xl bg-[#fbf5ee] p-2">
                       <BraceletPreview
+                        variant={isNecklace ? 'necklace' : 'bracelet'}
                         colorHex={custom.chainColorHex || '#d4af37'}
                         designStyle={custom.chainDesign || 'cable'}
                         size={custom.size || 'M'}
@@ -129,7 +135,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                         </div>
                       </div>
                       <div className={spec}>
-                        <span className={specLabel}>Wrist size</span>
+                        <span className={specLabel}>{isNecklace ? 'Necklace length' : 'Wrist size'}</span>
                         <span className="text-sm font-bold">{custom.sizeLabel || custom.size || 'M'}</span>
                       </div>
                     </div>

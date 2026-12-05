@@ -51,7 +51,7 @@ export function Field({
   label: string;
   name: string;
   defaultValue?: string | number | null;
-  type?: 'text' | 'number' | 'color' | 'url' | 'email';
+  type?: 'text' | 'number' | 'color' | 'url' | 'email' | 'password';
   placeholder?: string;
   required?: boolean;
   hint?: string;

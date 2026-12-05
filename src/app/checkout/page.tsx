@@ -160,9 +160,10 @@ export default function CheckoutPage() {
               <div className="space-y-4">
                 {cart.map(c => (
                   <div key={c.id} className="border-b border-[#f0e3d6] pb-4 last:border-0 last:pb-0">
-                    {c.type === 'custom_bracelet' && (
+                    {(c.type === 'custom_bracelet' || c.type === 'custom_necklace') && (
                       <div className="mb-3">
                         <BraceletPreview
+                          variant={c.type === 'custom_necklace' ? 'necklace' : 'bracelet'}
                           colorHex={c.chainColorHex || '#d4af37'}
                           designStyle={c.chainDesign || 'cable'}
                           size={c.size || 'M'}
@@ -175,9 +176,9 @@ export default function CheckoutPage() {
                     <div className="flex justify-between items-start gap-2 text-sm">
                       <div>
                         <p className="font-bold text-[#231115]">{c.name}</p>
-                        {c.type === 'custom_bracelet' ? (
+                        {c.type === 'custom_bracelet' || c.type === 'custom_necklace' ? (
                           <p className="text-xs text-[#6f575c]">
-                            {c.chainColor} · Size {c.size || 'M'} · {(c.placedCharms?.length ?? c.charms?.length ?? 0)} charms
+                            {c.chainColor} · {c.sizeLabel || `Size ${c.size || 'M'}`} · {(c.placedCharms?.length ?? c.charms?.length ?? 0)} charms
                           </p>
                         ) : (
                           <p className="text-xs text-[#6f575c]">Qty: {c.quantity ?? 1}</p>

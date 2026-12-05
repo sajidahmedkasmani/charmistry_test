@@ -1,108 +1,20 @@
 
 import Link from 'next/link';
-import { getChains, getSiteSettings } from '@/lib/data';
+import { getChains } from '@/lib/data';
 import { BraceletPreview } from '@/components/CharmBar/BraceletPreview';
 import {
-  ArrowRight,
   ArrowUpRight,
   Sparkles,
   Gem,
   Heart,
   ShieldCheck,
   Gift,
-  Star,
 } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
-function LocketPreview() {
-  return (
-    <div className="relative flex min-h-[330px] items-center justify-center overflow-hidden rounded-2xl bg-[#17130f] sm:min-h-[410px]">
-      <div className="absolute h-64 w-64 rounded-full border border-[#c9a66b]/10 sm:h-80 sm:w-80" />
-      <div className="absolute h-48 w-48 rounded-full border border-[#c9a66b]/10 sm:h-64 sm:w-64" />
-
-      <div className="absolute left-8 top-8 h-24 w-24 rounded-full bg-[#b58b4d]/10 blur-3xl" />
-      <div className="absolute bottom-8 right-8 h-28 w-28 rounded-full bg-[#d7b77b]/10 blur-3xl" />
-
-      <svg
-        viewBox="0 0 320 340"
-        className="relative z-10 h-[290px] w-full max-w-[340px] drop-shadow-2xl sm:h-[360px]"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <linearGradient id="chainGold" x1="80" y1="0" x2="240" y2="250">
-            <stop stopColor="#f8e4a9" />
-            <stop offset="0.45" stopColor="#bd914a" />
-            <stop offset="1" stopColor="#f1d18a" />
-          </linearGradient>
-          <linearGradient id="locketGold" x1="100" y1="130" x2="220" y2="280">
-            <stop stopColor="#f9e4aa" />
-            <stop offset="0.5" stopColor="#bd914a" />
-            <stop offset="1" stopColor="#8c642e" />
-          </linearGradient>
-          <radialGradient id="locketCenter">
-            <stop stopColor="#fff2cf" />
-            <stop offset="0.7" stopColor="#d8b675" />
-            <stop offset="1" stopColor="#9b713a" />
-          </radialGradient>
-        </defs>
-
-        <path
-          d="M105 25 C105 125 215 125 215 25"
-          stroke="url(#chainGold)"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-
-        <path
-          d="M105 25 C105 125 215 125 215 25"
-          stroke="#f8e4a9"
-          strokeWidth="0.7"
-          strokeDasharray="2 5"
-          opacity="0.8"
-        />
-
-        <circle cx="160" cy="145" r="15" stroke="url(#chainGold)" strokeWidth="5" />
-        <circle cx="160" cy="145" r="8" fill="#bd914a" />
-
-        <path
-          d="M160 158 L160 173"
-          stroke="url(#chainGold)"
-          strokeWidth="6"
-          strokeLinecap="round"
-        />
-
-        <circle cx="160" cy="226" r="57" fill="#8c642e" opacity="0.25" />
-        <circle cx="160" cy="220" r="54" fill="url(#locketGold)" />
-        <circle cx="160" cy="220" r="46" stroke="#f9e4aa" strokeWidth="1.5" />
-        <circle cx="160" cy="220" r="40" stroke="#8c642e" strokeWidth="1" />
-
-        <circle cx="160" cy="220" r="32" fill="url(#locketCenter)" />
-        <path
-          d="M160 240 C132 223 138 204 151 204 C157 204 160 211 160 211 C160 211 163 204 169 204 C182 204 188 223 160 240Z"
-          fill="#fff4d9"
-          opacity="0.9"
-        />
-
-        <circle cx="160" cy="220" r="54" stroke="#f8e4a9" strokeWidth="1.5" />
-        <circle cx="160" cy="220" r="3" fill="#fff1c9" />
-      </svg>
-
-      <div className="absolute bottom-6 left-0 right-0 text-center">
-        <p className="text-[10px] font-medium uppercase tracking-[0.35em] text-[#c9a66b]/70">
-          Made to be yours
-        </p>
-      </div>
-    </div>
-  );
-}
-
 export default async function CharmBarPage() {
-  const [chains, settings] = await Promise.all([
-    getChains(),
-    getSiteSettings(),
-  ]);
+  const chains = await getChains();
 
   const previewChain =
     chains.find((chain) => chain.design_style === 'paperclip') ?? chains[0];
@@ -257,7 +169,7 @@ export default async function CharmBarPage() {
               </div>
 
               <Link
-                href="/charm-bar"
+                href="/customize/bracelet"
                 className="group/btn flex w-full items-center justify-between rounded-full bg-[#211b16] px-7 py-4 text-xs font-bold uppercase tracking-[0.17em] text-white transition-all duration-300 hover:bg-[#a17b42]"
               >
                 <span>Customize Bracelet</span>
@@ -266,7 +178,7 @@ export default async function CharmBarPage() {
             </div>
           </article>
 
-          {/* LOCKET CARD */}
+          {/* NECKLACE CARD */}
           <article className="group overflow-hidden rounded-[24px] border border-[#e8dfd2] bg-white shadow-[0_15px_55px_rgba(50,35,20,0.06)] transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_25px_65px_rgba(50,35,20,0.12)] sm:rounded-[30px]">
 
             <div className="relative overflow-hidden bg-[#211b16] p-5 sm:p-8">
@@ -274,13 +186,33 @@ export default async function CharmBarPage() {
 
               <div className="relative z-10 flex items-center justify-between">
                 <span className="rounded-full border border-[#d5b477]/30 bg-[#d5b477]/10 px-4 py-2 text-[9px] font-bold uppercase tracking-[0.25em] text-[#e6cb98]">
-                  The Locket Collection
+                  The Necklace Collection
                 </span>
                 <span className="text-xs text-white/35">02 / 02</span>
               </div>
 
               <div className="relative mx-auto mt-4 max-w-[460px]">
-                <LocketPreview />
+                <div className="absolute inset-0 rounded-full bg-[#c9a66b]/10 blur-3xl" />
+                <div className="relative">
+                  <BraceletPreview
+                    variant="necklace"
+                    colorHex={previewChain?.color_hex || '#c9a24b'}
+                    designStyle={previewChain?.design_style || 'paperclip'}
+                    size="M"
+                    charmKeys={['cherry', 'bow', 'pearl', 'heart', 'star']}
+                  />
+                </div>
+              </div>
+
+              <div className="relative mt-3 flex justify-center gap-2">
+                {chains.slice(0, 5).map((chain) => (
+                  <span
+                    key={chain.id}
+                    title={`${chain.name} - ${chain.color_name}`}
+                    className="h-5 w-5 rounded-full border-2 border-white/20 shadow-md"
+                    style={{ backgroundColor: chain.color_hex }}
+                  />
+                ))}
               </div>
             </div>
 
@@ -288,44 +220,44 @@ export default async function CharmBarPage() {
               <div className="flex items-center gap-2 text-[#a17b42]">
                 <Heart className="h-4 w-4" />
                 <span className="text-[10px] font-bold uppercase tracking-[0.3em]">
-                  Keep Your Memories Close
+                  Design Your Own
                 </span>
               </div>
 
               <h3 className="mt-4 font-serif text-3xl sm:text-4xl">
-                Custom Personalised Locket
+                Custom Charm Necklace
               </h3>
 
               <p className="mt-4 max-w-md text-sm leading-7 text-[#786f65]">
-                Make your locket more than just jewellery. Choose its style,
-                select your favourite finish, and add a personal engraving
-                to create a meaningful keepsake.
+                Create a charm necklace that is uniquely yours. Select your chain
+                style, choose your necklace length, and arrange your favourite
+                charms along the chain.
               </p>
 
               <div className="my-7 grid grid-cols-2 gap-4 border-y border-[#eee7dc] py-6">
                 <div className="flex items-center gap-3">
                   <Gem className="h-5 w-5 text-[#a17b42]" />
-                  <span className="text-xs text-[#62594f]">Elegant Designs</span>
+                  <span className="text-xs text-[#62594f]">Same Charm Tray</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <Sparkles className="h-5 w-5 text-[#a17b42]" />
-                  <span className="text-xs text-[#62594f]">Premium Finishes</span>
+                  <span className="text-xs text-[#62594f]">16&quot; / 18&quot; / 20&quot; Lengths</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <Heart className="h-5 w-5 text-[#a17b42]" />
-                  <span className="text-xs text-[#62594f]">Personal Engraving</span>
+                  <span className="text-xs text-[#62594f]">Personal Touch</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <Gift className="h-5 w-5 text-[#a17b42]" />
-                  <span className="text-xs text-[#62594f]">Meaningful Gift</span>
+                  <span className="text-xs text-[#62594f]">Perfect Gift</span>
                 </div>
               </div>
 
               <Link
-                href="/customize-locket"
+                href="/customize/necklace"
                 className="group/btn flex w-full items-center justify-between rounded-full bg-[#a17b42] px-7 py-4 text-xs font-bold uppercase tracking-[0.17em] text-white transition-all duration-300 hover:bg-[#211b16]"
               >
-                <span>Customize Locket</span>
+                <span>Customize Necklace</span>
                 <ArrowUpRight className="h-5 w-5 transition-transform group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1" />
               </Link>
             </div>

@@ -1,9 +1,15 @@
-import type { BraceletSizeCode, ChainDesignStyle } from './types';
+import type { BraceletSizeCode, ChainDesignStyle, JewelryMode } from './types';
 
-export const BRACELET_SIZES: Record<
-  BraceletSizeCode,
-  { code: BraceletSizeCode; label: string; wrist: string; cm: string; extraPrice: number; scale: number }
-> = {
+export type SizeOption = {
+  code: BraceletSizeCode;
+  label: string;
+  wrist: string;
+  cm: string;
+  extraPrice: number;
+  scale: number;
+};
+
+export const BRACELET_SIZES: Record<BraceletSizeCode, SizeOption> = {
   S: {
     code: 'S',
     label: 'Small',
@@ -29,6 +35,37 @@ export const BRACELET_SIZES: Record<
     scale: 1.08,
   },
 };
+
+export const NECKLACE_SIZES: Record<BraceletSizeCode, SizeOption> = {
+  S: {
+    code: 'S',
+    label: 'Choker',
+    wrist: 'Collarbone fit',
+    cm: '16" (40 cm)',
+    extraPrice: 0,
+    scale: 0.88,
+  },
+  M: {
+    code: 'M',
+    label: 'Princess',
+    wrist: 'Standard drop',
+    cm: '18" (45 cm)',
+    extraPrice: 0,
+    scale: 1,
+  },
+  L: {
+    code: 'L',
+    label: 'Matinee',
+    wrist: 'Longer drape',
+    cm: '20" (50 cm)',
+    extraPrice: 100,
+    scale: 1.08,
+  },
+};
+
+export function getSizeCatalog(mode: JewelryMode = 'bracelet'): Record<BraceletSizeCode, SizeOption> {
+  return mode === 'necklace' ? NECKLACE_SIZES : BRACELET_SIZES;
+}
 
 export const CHAIN_DESIGNS: { value: ChainDesignStyle; label: string; desc: string }[] = [
   { value: 'cable', label: 'Classic Cable', desc: 'Delicate interlocking oval links' },

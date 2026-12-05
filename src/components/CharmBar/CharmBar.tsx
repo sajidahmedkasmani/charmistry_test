@@ -6,16 +6,11 @@ import Link from 'next/link';
 import { Sparkles, RotateCcw, Trash2, Check, ShoppingBag, Ruler, Wand2, AlignCenterHorizontal } from 'lucide-react';
 import { CharmSvg } from '@/lib/charms-svg';
 import {
-  BRACELET_AMIN,
-  BRACELET_AMAX,
-  BRACELET_CX,
-  BRACELET_CY,
-  BRACELET_RX,
-  BRACELET_RY,
   ChainLinksSvg,
+  getChainGeometry,
 } from './BraceletPreview';
-import { BRACELET_SIZES, formatPKR, parseChainSizes } from '@/lib/bracelet-config';
-import type { BraceletSizeCode, Charm, Chain, PlacedCharmData } from '@/lib/types';
+import { formatPKR, getSizeCatalog, parseChainSizes } from '@/lib/bracelet-config';
+import type { BraceletSizeCode, Charm, Chain, JewelryMode, PlacedCharmData } from '@/lib/types';
 
 type Placed = { uid: number; id: string; a: number; fresh?: boolean };
 
@@ -25,12 +20,17 @@ export default function CharmBar({
   charms,
   chains,
   initialChainId,
+  mode = 'bracelet',
 }: {
   charms: Charm[];
   chains: Chain[];
   initialChainId?: number;
+  mode?: JewelryMode;
 }) {
   const router = useRouter();
+  const isNecklace = mode === 'necklace';
+  const pieceLabel = isNecklace ? 'necklace' : 'bracelet';
+  const sizeCatalog = useMemo(() => getSizeCatalog(mode), [mode]);
 
   const [chainId, setChainId] = useState<number | undefined>(() => {
     if (initialChainId && chains.some(c => c.id === initialChainId)) return initialChainId;
@@ -85,7 +85,8 @@ export default function CharmBar({
     }
   }, [availableSizes, size]);
 
-  const sizeInfo = BRACELET_SIZES[size] ?? BRACELET_SIZES.M;
+  const sizeInfo = sizeCatalog[size] ?? sizeCatalog.M;
+  const geom = useMemo(() => getChainGeometry(mode, sizeInfo.scale), [mode, sizeInfo.scale]);
 
   const chainTotal = useMemo(() => {
     if (!selectedChain) return 0;
@@ -121,34 +122,35 @@ export default function CharmBar({
 
   // Helper to find next free angle around the center of the arc
   const findOpenAngle = useCallback((existing: Placed[], preferred?: number): number => {
+    const { amin, amax } = geom;
     if (preferred !== undefined) {
       const offsets = [0, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6, 0.85, -0.85, 1.1, -1.1];
       for (const o of offsets) {
         const t = preferred + o;
-        if (t >= BRACELET_AMIN && t <= BRACELET_AMAX && existing.every(p => Math.abs(p.a - t) > 0.19)) {
+        if (t >= amin && t <= amax && existing.every(p => Math.abs(p.a - t) > 0.19)) {
           return t;
         }
       }
       return preferred;
     }
-    const center = (BRACELET_AMIN + BRACELET_AMAX) / 2;
+    const center = (amin + amax) / 2;
     const candidates = [center, center - 0.24, center + 0.24, center - 0.48, center + 0.48, center - 0.72, center + 0.72, center - 0.96, center + 0.96];
     for (const t of candidates) {
-      if (t >= BRACELET_AMIN && t <= BRACELET_AMAX && existing.every(p => Math.abs(p.a - t) > 0.19)) {
+      if (t >= amin && t <= amax && existing.every(p => Math.abs(p.a - t) > 0.19)) {
         return t;
       }
     }
     // Fallback linear scan
-    for (let t = BRACELET_AMIN; t <= BRACELET_AMAX; t += 0.12) {
+    for (let t = amin; t <= amax; t += 0.12) {
       if (existing.every(p => Math.abs(p.a - t) > 0.16)) return t;
     }
     return center;
-  }, []);
+  }, [geom]);
 
   const addCharmByClick = useCallback(
     (svgKey: string) => {
       if (placed.length >= MAX_CHARMS) {
-        showToast('Bracelet is full — max 9 charms');
+        showToast(`${isNecklace ? 'Necklace' : 'Bracelet'} is full — max 9 charms`);
         return;
       }
       setPlaced(prev => {
@@ -157,7 +159,7 @@ export default function CharmBar({
         return [...prev, { uid: ++uidRef.current, id: svgKey, a, fresh: true }];
       });
     },
-    [placed.length, findOpenAngle, showToast]
+    [placed.length, findOpenAngle, showToast, isNecklace]
   );
 
   const inStage = (clientX: number, clientY: number) => {
@@ -202,7 +204,7 @@ export default function CharmBar({
 
       if (isIn && stageRef.current) {
         if (!drag.moved && placed.length >= MAX_CHARMS) {
-          showToast('Bracelet is full — max 9 charms');
+          showToast(`${isNecklace ? 'Necklace' : 'Bracelet'} is full — max 9 charms`);
           setDrag(null);
           return;
         }
@@ -210,12 +212,11 @@ export default function CharmBar({
         const x = ((e.clientX - r.left) / r.width) * 400;
         const y = ((e.clientY - r.top) / r.height) * 310;
 
-        const rx = BRACELET_RX * sizeInfo.scale;
-        const ry = BRACELET_RY * sizeInfo.scale;
+        const { cx, cy, rx, ry, amin, amax } = geom;
 
-        let a = Math.atan2((y - BRACELET_CY) / ry, (x - BRACELET_CX) / rx);
-        if (a < 0) a = x < BRACELET_CX ? BRACELET_AMAX : BRACELET_AMIN;
-        a = Math.min(BRACELET_AMAX, Math.max(BRACELET_AMIN, a));
+        let a = Math.atan2((y - cy) / ry, (x - cx) / rx);
+        if (a < 0) a = x < cx ? amax : amin;
+        a = Math.min(amax, Math.max(amin, a));
 
         const finalA = findOpenAngle(placed, a);
         setPlaced(p => [...p, { uid: ++uidRef.current, id: drag.id, a: finalA, fresh: true }]);
@@ -231,17 +232,18 @@ export default function CharmBar({
       window.removeEventListener('pointermove', mv);
       window.removeEventListener('pointerup', up);
     };
-  }, [drag, placed, sizeInfo.scale, addCharmByClick, findOpenAngle, showToast]);
+  }, [drag, placed, geom, isNecklace, addCharmByClick, findOpenAngle, showToast]);
 
   const evenlySpace = () => {
     if (placed.length === 0) return;
     const sorted = [...placed].sort((a, b) => b.a - a.a);
     const n = sorted.length;
-    const span = BRACELET_AMAX - BRACELET_AMIN - 0.3;
+    const { amin, amax } = geom;
+    const span = amax - amin - 0.3;
     setPlaced(
       sorted.map((item, idx) => ({
         ...item,
-        a: n === 1 ? Math.PI / 2 : BRACELET_AMAX - 0.15 - (idx / (n - 1)) * span,
+        a: n === 1 ? Math.PI / 2 : amax - 0.15 - (idx / (n - 1)) * span,
       }))
     );
     showToast('Charms centered & balanced ✨');
@@ -251,19 +253,20 @@ export default function CharmBar({
     const validKeys = keys.filter(k => charms.some(c => c.svg_key === k));
     const chosen = validKeys.length > 0 ? validKeys : charms.slice(0, 5).map(c => c.svg_key);
     const n = chosen.length;
-    const span = BRACELET_AMAX - BRACELET_AMIN - 0.45;
+    const { amin, amax } = geom;
+    const span = amax - amin - 0.45;
     setPlaced(
       chosen.map((k, idx) => ({
         uid: ++uidRef.current,
         id: k,
-        a: n === 1 ? Math.PI / 2 : BRACELET_AMAX - 0.22 - (idx / Math.max(1, n - 1)) * span,
+        a: n === 1 ? Math.PI / 2 : amax - 0.22 - (idx / Math.max(1, n - 1)) * span,
         fresh: true,
       }))
     );
     showToast(`Applied "${label}" preset`);
   };
 
-  // Sort placed charms Left -> Right on the bracelet arc (AMAX -> AMIN)
+  // Sort placed charms Left -> Right on the chain arc (amax -> amin)
   const sortedPlaced = useMemo(
     () => [...placed].sort((a, b) => b.a - a.a),
     [placed]
@@ -291,8 +294,11 @@ export default function CharmBar({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           item: {
-            type: 'custom_bracelet',
-            name: `Custom ${selectedChain.name} (${selectedChain.color_name} · Size ${size})`,
+            type: isNecklace ? 'custom_necklace' : 'custom_bracelet',
+            jewelryType: mode,
+            name: isNecklace
+              ? `Custom ${selectedChain.name} Necklace (${selectedChain.color_name} · ${sizeInfo.cm})`
+              : `Custom ${selectedChain.name} (${selectedChain.color_name} · Size ${size})`,
             total: price(),
             chainId: selectedChain.id,
             chainName: selectedChain.name,
@@ -310,7 +316,7 @@ export default function CharmBar({
       if (!res.ok) throw new Error('Failed');
       setClosed(false);
       setAddedSuccess(true);
-      showToast('Added custom bracelet to bag ✓');
+      showToast(`Added custom ${pieceLabel} to bag ✓`);
       router.refresh();
     } catch {
       showToast('Could not add to cart');
@@ -323,13 +329,12 @@ export default function CharmBar({
     return (
       <div className="rounded-3xl border border-[#e6d8ca] bg-white p-12 text-center">
         <p className="font-serif text-2xl text-[#2a1519]">No chains are active yet.</p>
-        <p className="mt-2 text-sm text-[#6b5257]">Add chains from the Admin Panel to start customizing bracelets.</p>
+        <p className="mt-2 text-sm text-[#6b5257]">Add chains from the Admin Panel to start customizing {pieceLabel}s.</p>
       </div>
     );
   }
 
-  const rx = BRACELET_RX * sizeInfo.scale;
-  const ry = BRACELET_RY * sizeInfo.scale;
+  const { cx, cy, rx, ry } = geom;
   const bailColor = selectedChain?.color_hex || '#d4af37';
 
   return (
@@ -454,14 +459,15 @@ export default function CharmBar({
                 colorHex={selectedChain?.color_hex || '#d4af37'}
                 designStyle={selectedChain?.design_style || 'cable'}
                 sizeScale={sizeInfo.scale}
+                variant={mode}
               />
             </svg>
 
             {placed.map(c => {
               const charm = charms.find(x => x.svg_key === c.id);
               if (!charm) return null;
-              const left = ((BRACELET_CX + rx * Math.cos(c.a)) / 4).toFixed(2);
-              const top = ((BRACELET_CY + ry * Math.sin(c.a) - 3) / 3.1).toFixed(2);
+              const left = ((cx + rx * Math.cos(c.a)) / 4).toFixed(2);
+              const top = ((cy + ry * Math.sin(c.a) - 3) / 3.1).toFixed(2);
               return (
                 <div
                   key={c.uid}
@@ -490,7 +496,7 @@ export default function CharmBar({
             {placed.length === 0 && (
               <div className="absolute inset-x-0 top-[44%] flex flex-col items-center justify-center pointer-events-none px-4 text-center">
                 <span className="rounded-full bg-white/85 backdrop-blur-sm border border-[#e4d3c2] px-4 py-2 text-xs font-semibold text-[#5c2c37] shadow-sm">
-                  Choose charms below to build your bracelet
+                  Choose charms below to build your {pieceLabel}
                 </span>
               </div>
             )}
@@ -640,24 +646,26 @@ export default function CharmBar({
               })}
             </div>
 
-            {/* Step 2: Bracelet Size (S, M, L) */}
+            {/* Step 2: Chain Size (S, M, L) */}
             <div className="pt-2 border-t border-[#f0e4d8]">
               <div className="flex items-center justify-between mb-2">
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9b6c2c]">
                     Step 02 · Fit
                   </span>
-                  <h4 className="font-serif text-lg font-semibold text-[#231115]">Select Wrist Size</h4>
+                  <h4 className="font-serif text-lg font-semibold text-[#231115]">
+                    {isNecklace ? 'Select Chain Length' : 'Select Wrist Size'}
+                  </h4>
                 </div>
                 <span className="inline-flex items-center gap-1 text-[11px] text-[#6f575c]">
-                  <Ruler className="w-3.5 h-3.5" /> +2cm extender
+                  <Ruler className="w-3.5 h-3.5" /> {isNecklace ? '+5cm extender' : '+2cm extender'}
                 </span>
               </div>
 
               <div className="grid grid-cols-3 gap-2">
                 {(['S', 'M', 'L'] as BraceletSizeCode[]).map(code => {
                   const enabled = availableSizes.includes(code);
-                  const info = BRACELET_SIZES[code];
+                  const info = sizeCatalog[code];
                   const active = size === code;
                   return (
                     <button
@@ -751,7 +759,9 @@ export default function CharmBar({
               <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#9b6c2c]">
                 Charmistry Atelier Slip
               </span>
-              <h3 className="font-serif text-2xl font-bold mt-1">Your Custom Bracelet</h3>
+              <h3 className="font-serif text-2xl font-bold mt-1">
+                {isNecklace ? 'Your Custom Necklace' : 'Your Custom Bracelet'}
+              </h3>
               <p className="text-xs text-[#6f575c] mt-0.5">
                 {selectedChain.name} · {selectedChain.color_name} · Size {size} ({sizeInfo.cm})
               </p>

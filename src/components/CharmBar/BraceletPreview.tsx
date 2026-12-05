@@ -1,7 +1,7 @@
 'use client';
 import { CharmSvg } from '@/lib/charms-svg';
-import { BRACELET_SIZES } from '@/lib/bracelet-config';
-import type { BraceletSizeCode, ChainDesignStyle, PlacedCharmData } from '@/lib/types';
+import { getSizeCatalog } from '@/lib/bracelet-config';
+import type { BraceletSizeCode, ChainDesignStyle, JewelryMode, PlacedCharmData } from '@/lib/types';
 
 export const BRACELET_CX = 200;
 export const BRACELET_CY = 108;
@@ -9,6 +9,31 @@ export const BRACELET_RX = 142;
 export const BRACELET_RY = 94;
 export const BRACELET_AMIN = 0.42;
 export const BRACELET_AMAX = 2.72;
+
+export function getChainGeometry(variant: JewelryMode = 'bracelet', sizeScale = 1) {
+  if (variant === 'necklace') {
+    const clamped = Math.min(1.08, Math.max(0.88, sizeScale));
+    const rx = 98 * clamped;
+    const ry = 112 * clamped;
+    return {
+      cx: 200,
+      cy: 16 + ry,
+      rx,
+      ry,
+      amin: 0.52,
+      amax: 2.62,
+    };
+  }
+  const clamped = Math.min(1.06, Math.max(0.92, sizeScale));
+  return {
+    cx: BRACELET_CX,
+    cy: BRACELET_CY,
+    rx: BRACELET_RX * clamped,
+    ry: BRACELET_RY * clamped,
+    amin: BRACELET_AMIN,
+    amax: BRACELET_AMAX,
+  };
+}
 
 function shadeHex(hex: string, percent: number): string {
   const clean = hex.replace('#', '');
@@ -24,15 +49,14 @@ export function ChainLinksSvg({
   colorHex = '#d4af37',
   designStyle = 'cable',
   sizeScale = 1,
+  variant = 'bracelet',
 }: {
   colorHex?: string;
   designStyle?: ChainDesignStyle | string;
   sizeScale?: number;
+  variant?: JewelryMode;
 }) {
-  const cx = BRACELET_CX;
-  const cy = BRACELET_CY;
-  const rx = BRACELET_RX * Math.min(1.06, Math.max(0.92, sizeScale));
-  const ry = BRACELET_RY * Math.min(1.06, Math.max(0.92, sizeScale));
+  const { cx, cy, rx, ry } = getChainGeometry(variant, sizeScale);
 
   const dark = shadeHex(colorHex, -28);
   const mid = colorHex;
@@ -217,6 +241,7 @@ export function BraceletPreview({
   placedCharms = [],
   charmKeys = [],
   compact = false,
+  variant = 'bracelet',
 }: {
   colorHex?: string;
   designStyle?: string;
@@ -224,10 +249,11 @@ export function BraceletPreview({
   placedCharms?: PlacedCharmData[];
   charmKeys?: string[];
   compact?: boolean;
+  variant?: JewelryMode;
 }) {
-  const sizeObj = BRACELET_SIZES[(size as BraceletSizeCode) || 'M'] ?? BRACELET_SIZES.M;
-  const rx = BRACELET_RX * sizeObj.scale;
-  const ry = BRACELET_RY * sizeObj.scale;
+  const catalog = getSizeCatalog(variant);
+  const sizeObj = catalog[(size as BraceletSizeCode) || 'M'] ?? catalog.M;
+  const { cx, cy, rx, ry, amin, amax } = getChainGeometry(variant, sizeObj.scale);
 
   // Normalize charms into placed angles if only svg_keys were passed
   const normalized: { svg_key: string; emoji?: string | null; a: number; name?: string }[] =
@@ -235,8 +261,8 @@ export function BraceletPreview({
       ? placedCharms
       : charmKeys.map((k, idx) => {
           const n = Math.max(1, charmKeys.length);
-          const span = BRACELET_AMAX - BRACELET_AMIN;
-          const a = n === 1 ? Math.PI / 2 : BRACELET_AMIN + 0.15 + (idx / (n - 1)) * (span - 0.3);
+          const span = amax - amin;
+          const a = n === 1 ? Math.PI / 2 : amin + 0.15 + (idx / (n - 1)) * (span - 0.3);
           return { svg_key: k, a };
         });
 
@@ -247,12 +273,12 @@ export function BraceletPreview({
       }`}
     >
       <svg viewBox="0 0 400 310" className="w-full h-full drop-shadow-sm">
-        <ChainLinksSvg colorHex={colorHex} designStyle={designStyle} sizeScale={sizeObj.scale} />
+        <ChainLinksSvg colorHex={colorHex} designStyle={designStyle} sizeScale={sizeObj.scale} variant={variant} />
       </svg>
 
       {normalized.map((c, idx) => {
-        const left = ((BRACELET_CX + rx * Math.cos(c.a)) / 4).toFixed(2);
-        const top = ((BRACELET_CY + ry * Math.sin(c.a) - 3) / 3.1).toFixed(2);
+        const left = ((cx + rx * Math.cos(c.a)) / 4).toFixed(2);
+        const top = ((cy + ry * Math.sin(c.a) - 3) / 3.1).toFixed(2);
         return (
           <div
             key={`${c.svg_key}-${idx}`}

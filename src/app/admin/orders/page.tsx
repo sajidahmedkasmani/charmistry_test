@@ -16,7 +16,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   const [orders]: any = await pool.query(
     `SELECT o.*,
       COUNT(oi.id) AS item_count,
-      SUM(CASE WHEN oi.item_type = 'custom_bracelet' THEN 1 ELSE 0 END) AS custom_count
+      SUM(CASE WHEN oi.item_type IN ('custom_bracelet', 'custom_necklace') THEN 1 ELSE 0 END) AS custom_count
      FROM orders o
      LEFT JOIN order_items oi ON oi.order_id = o.id
      ${active ? 'WHERE o.status = ?' : ''}
@@ -57,7 +57,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                       <Chip tone={STATUS_TONE[o.status] ?? 'neutral'}>{o.status}</Chip>
                       {Number(o.custom_count) > 0 && (
                         <Chip tone="gold">
-                          {o.custom_count} custom bracelet{Number(o.custom_count) > 1 ? 's' : ''}
+                          {o.custom_count} custom piece{Number(o.custom_count) > 1 ? 's' : ''}
                         </Chip>
                       )}
                     </div>

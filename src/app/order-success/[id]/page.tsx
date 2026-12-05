@@ -57,9 +57,10 @@ export default async function OrderSuccess({ params }: { params: Promise<{ id: s
                     <span className="font-bold text-sm text-[#6d172b]">{formatPKR(item.price)}</span>
                   </div>
 
-                  {item.item_type === 'custom_bracelet' && custom && (
+                  {(item.item_type === 'custom_bracelet' || item.item_type === 'custom_necklace') && custom && (
                     <div className="mt-3 max-w-sm">
                       <BraceletPreview
+                        variant={item.item_type === 'custom_necklace' ? 'necklace' : 'bracelet'}
                         colorHex={custom.chainColorHex || '#d4af37'}
                         designStyle={custom.chainDesign || 'cable'}
                         size={custom.size || 'M'}

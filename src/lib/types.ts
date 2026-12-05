@@ -48,6 +48,8 @@ export type Chain = {
   description: string | null;
 };
 
+export type JewelryMode = 'bracelet' | 'necklace';
+
 export type BraceletSizeCode = 'S' | 'M' | 'L';
 
 export type PlacedCharmData = {
@@ -59,6 +61,7 @@ export type PlacedCharmData = {
 };
 
 export type CustomBraceletData = {
+  jewelryType?: JewelryMode;
   chainId: number | null;
   chainName: string;
   chainColor?: string;

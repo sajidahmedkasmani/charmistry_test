@@ -40,6 +40,7 @@ export default async function StoreFooter() {
     <footer className="on-dark relative overflow-hidden bg-ink text-white">
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-wine/30 blur-3xl" />
       <div className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
+        {/* main grid */}
         <div className="grid gap-12 pb-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           <div>
             <p className="font-serif text-4xl font-semibold leading-tight">
@@ -106,15 +107,19 @@ export default async function StoreFooter() {
         </div>
 
         {/* giant wordmark */}
-        <div aria-hidden="true" className="select-none overflow-hidden border-t border-white/10 pt-4 text-center">
+        {/* <div aria-hidden="true" className="select-none overflow-hidden border-t border-white/10 pt-4 text-center">
           <p className="whitespace-nowrap font-serif text-[13.5vw] font-semibold leading-none tracking-tight text-white/[0.07] lg:text-[10rem]">
             {SITE.name}
           </p>
-        </div>
+        </div> */}
 
+        {/* bottom bar */}
         <div className="flex flex-col items-center justify-between gap-2 border-t border-white/10 py-6 text-xs text-white/45 sm:flex-row">
-          <span>&copy; {new Date().getFullYear()} {SITE.name}. All rights reserved.
-            <a href="https://sajidahmedkasmani.vercel.app/">Developed by Sajid Ahmed Kasmani.</a>
+          <span>
+            &copy; {new Date().getFullYear()} {SITE.name}. All rights reserved.
+            <a href="https://sajidahmedkasmani.vercel.app/" target="_blank">
+              Developed by Sajid Ahmed Kasmani.
+            </a>
           </span>
           <Link href="/admin" className="transition-colors hover:text-white/80">Admin</Link>
         </div>

@@ -17,7 +17,7 @@ export default async function AdminDashboard() {
   const [[rev]]: any = await pool.query("SELECT COALESCE(SUM(total), 0) as s FROM orders WHERE status <> 'cancelled'");
   const [recent]: any = await pool.query(`
     SELECT o.*,
-      SUM(CASE WHEN oi.item_type = 'custom_bracelet' THEN 1 ELSE 0 END) AS custom_count
+      SUM(CASE WHEN oi.item_type IN ('custom_bracelet', 'custom_necklace') THEN 1 ELSE 0 END) AS custom_count
     FROM orders o
     LEFT JOIN order_items oi ON oi.order_id = o.id
     GROUP BY o.id
@@ -92,7 +92,7 @@ export default async function AdminDashboard() {
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       <Chip tone={STATUS_TONE[r.status] ?? 'neutral'}>{r.status}</Chip>
-                      {Number(r.custom_count) > 0 && <Chip tone="gold">Custom bracelet</Chip>}
+                      {Number(r.custom_count) > 0 && <Chip tone="gold">Custom piece</Chip>}
                     </div>
                   </div>
                   <span className="shrink-0 font-bold text-[color:var(--a-gold)]">{formatPKR(r.total)}</span>

@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import type { BraceletSizeCode, PlacedCharmData } from '@/lib/types';
+import type { BraceletSizeCode, JewelryMode, PlacedCharmData } from '@/lib/types';
 
 export type CartItem = {
   id: string;
-  type: 'product' | 'custom_bracelet' | 'custom_locket';
+  type: 'product' | 'custom_bracelet' | 'custom_necklace' | 'custom_locket';
+  jewelryType?: JewelryMode;
   name: string;
   total: number;
   productId?: number | null;

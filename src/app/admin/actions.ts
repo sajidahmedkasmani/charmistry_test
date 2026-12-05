@@ -155,6 +155,9 @@ export async function saveCharm(formData: FormData) {
   }
   revalidatePath('/admin/charms');
   revalidatePath('/charm-bar');
+  revalidatePath('/customize');
+  revalidatePath('/customize/bracelet');
+  revalidatePath('/customize/necklace');
   revalidatePath('/');
 }
 
@@ -164,6 +167,9 @@ export async function deleteCharm(formData: FormData) {
   await pool.query('DELETE FROM charms WHERE id = ?', [Number(formData.get('id'))]);
   revalidatePath('/admin/charms');
   revalidatePath('/charm-bar');
+  revalidatePath('/customize');
+  revalidatePath('/customize/bracelet');
+  revalidatePath('/customize/necklace');
 }
 
 // ---------- Chains ----------
@@ -205,6 +211,9 @@ export async function saveChain(formData: FormData) {
   }
   revalidatePath('/admin/chains');
   revalidatePath('/charm-bar');
+  revalidatePath('/customize');
+  revalidatePath('/customize/bracelet');
+  revalidatePath('/customize/necklace');
   revalidatePath('/');
 }
 
@@ -214,6 +223,9 @@ export async function deleteChain(formData: FormData) {
   await pool.query('DELETE FROM chains WHERE id = ?', [Number(formData.get('id'))]);
   revalidatePath('/admin/chains');
   revalidatePath('/charm-bar');
+  revalidatePath('/customize');
+  revalidatePath('/customize/bracelet');
+  revalidatePath('/customize/necklace');
   revalidatePath('/');
 }
 
@@ -369,7 +381,7 @@ export async function deleteUser(formData: FormData) {
   if (!id) return;
 
   // Replace with your actual DB delete query, e.g.:
-  await db.query('DELETE FROM users WHERE id = ?', [id]);
+  await pool.query('DELETE FROM users WHERE id = ?', [id]);
 
   revalidatePath('/admin/users');
 }

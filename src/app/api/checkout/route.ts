@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
-import type { BraceletSizeCode, PlacedCharmData } from '@/lib/types';
+import type { BraceletSizeCode, JewelryMode, PlacedCharmData } from '@/lib/types';
 
 type IncomingItem = {
   productId?: number | null;
-  type?: 'product' | 'custom_bracelet';
+  type?: 'product' | 'custom_bracelet' | 'custom_necklace' | 'custom_locket';
+  jewelryType?: JewelryMode;
   name: string;
   total: number;
   quantity?: number;
@@ -48,21 +49,23 @@ export async function POST(req: NextRequest) {
     const orderId = orderResult.insertId;
 
     for (const it of items) {
-      const customData =
-        it.type === 'custom_bracelet'
-          ? JSON.stringify({
-              chainId: it.chainId ?? null,
-              chainName: it.chainName ?? null,
-              chainColor: it.chainColor ?? null,
-              chainColorHex: it.chainColorHex ?? '#d4af37',
-              chainDesign: it.chainDesign ?? 'cable',
-              size: it.size ?? 'M',
-              sizeLabel: it.sizeLabel ?? 'M (17–18 cm)',
-              sizeExtra: it.sizeExtra ?? 0,
-              placedCharms: it.placedCharms ?? [],
-              charms: it.charms ?? [],
-            })
-          : null;
+      const isCustomPiece = it.type === 'custom_bracelet' || it.type === 'custom_necklace';
+      const jewelryType: JewelryMode = it.type === 'custom_necklace' ? 'necklace' : 'bracelet';
+      const customData = isCustomPiece
+        ? JSON.stringify({
+            jewelryType,
+            chainId: it.chainId ?? null,
+            chainName: it.chainName ?? null,
+            chainColor: it.chainColor ?? null,
+            chainColorHex: it.chainColorHex ?? '#d4af37',
+            chainDesign: it.chainDesign ?? 'cable',
+            size: it.size ?? 'M',
+            sizeLabel: it.sizeLabel ?? (jewelryType === 'necklace' ? 'M (18" (45 cm))' : 'M (17–18 cm)'),
+            sizeExtra: it.sizeExtra ?? 0,
+            placedCharms: it.placedCharms ?? [],
+            charms: it.charms ?? [],
+          })
+        : null;
 
       await conn.query(
         `INSERT INTO order_items (order_id, product_id, item_type, name, price, quantity, custom_data)
