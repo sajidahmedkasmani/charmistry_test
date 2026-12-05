@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import { saveProduct, deleteProduct } from '../actions';
-import { Plus, Pencil, Trash2, X, Upload, Loader2, Image as ImageIcon } from 'lucide-react';
+import { Plus, Pencil, Trash2, X, Upload, Loader2, Image as ImageIcon, Search } from 'lucide-react';
+import { Chip, Field, SelectField, Switch } from '../ui';
 
 export default function ProductsClient({
   products,
@@ -15,6 +16,8 @@ export default function ProductsClient({
   const [editingProduct, setEditingProduct] = useState<any | null>(null);
   const [imageUrl, setImageUrl] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [query, setQuery] = useState('');
+  const [catFilter, setCatFilter] = useState('all');
 
   const openModal = (product: any = null) => {
     setEditingProduct(product);
@@ -54,288 +57,184 @@ export default function ProductsClient({
     }
   };
 
+  const q = query.trim().toLowerCase();
+  const visible = products.filter(
+    p =>
+      (catFilter === 'all' || String(p.category_id) === catFilter) &&
+      (!q || p.name?.toLowerCase().includes(q) || p.slug?.toLowerCase().includes(q))
+  );
+
   return (
     <div>
-      {/* Header */}
-      <div className="flex justify-between items-center mb-6">
+      <header className="adm-in mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Products</h1>
-          <p className="text-sm text-gray-500">Manage your jewelry inventory ({products.length} items)</p>
+          <h1 className="font-editorial text-[clamp(2.2rem,6vw,3.4rem)] leading-none">Products</h1>
+          <p className="adm-dim mt-2.5 text-sm">Your jewelry inventory, {products.length} item{products.length === 1 ? '' : 's'}.</p>
         </div>
-        <button
-          onClick={() => openModal(null)}
-          className="flex items-center gap-2 bg-black text-white px-4 py-2.5 rounded-lg font-medium hover:bg-gray-800 transition"
-        >
-          <Plus className="w-4 h-4" /> Add Product
+        <button onClick={() => openModal(null)} className="adm-btn adm-btn-primary hidden sm:inline-flex">
+          <Plus className="h-4 w-4" /> Add product
         </button>
+      </header>
+
+      {/* search + category filter */}
+      <div className="adm-in mb-5 space-y-3" style={{ ['--d' as string]: '0.05s' }}>
+        <div className="relative">
+          <Search className="adm-dim pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2" />
+          <input
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            type="search"
+            placeholder="Search products"
+            className="adm-input !pl-11"
+          />
+        </div>
+        <div className="adm-scroll -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0">
+          <button className="adm-pill" aria-current={catFilter === 'all'} onClick={() => setCatFilter('all')}>All</button>
+          {categories.map(c => (
+            <button key={c.id} className="adm-pill" aria-current={catFilter === String(c.id)} onClick={() => setCatFilter(String(c.id))}>
+              {c.name}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500 font-semibold">
-                <th className="p-4">Product</th>
-                <th className="p-4">Category</th>
-                <th className="p-4">Price</th>
-                <th className="p-4">Featured</th>
-                <th className="p-4">Status</th>
-                <th className="p-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200 text-sm">
-              {products.map((p) => (
-                <tr key={p.id} className="hover:bg-gray-50 transition">
-                  <td className="p-4 flex items-center gap-3">
-                    {p.image_url ? (
-                      <img
-                        src={p.image_url}
-                        alt={p.name}
-                        className="w-12 h-12 rounded-lg object-cover border"
-                      />
-                    ) : (
-                      <div className="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400">
-                        <ImageIcon className="w-5 h-5" />
-                      </div>
-                    )}
-                    <div>
-                      <div className="font-semibold text-gray-900">{p.name}</div>
-                      <div className="text-xs text-gray-400">/{p.slug}</div>
-                    </div>
-                  </td>
-                  <td className="p-4 text-gray-600">{p.cat_name || '—'}</td>
-                  <td className="p-4 font-medium text-gray-900">PKR {Number(p.price).toLocaleString()}</td>
-                  <td className="p-4">
-                    {p.is_featured ? (
-                      <span className="px-2.5 py-1 text-xs font-medium bg-amber-100 text-amber-800 rounded-full">
-                        Featured
-                      </span>
-                    ) : (
-                      <span className="text-gray-400 text-xs">Standard</span>
-                    )}
-                  </td>
-                  <td className="p-4">
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${
-                        p.is_active
-                          ? 'bg-green-100 text-green-700'
-                          : 'bg-gray-100 text-gray-600'
-                      }`}
+      <section className="adm-glass adm-in p-3 sm:p-4" style={{ ['--d' as string]: '0.1s' }}>
+        {visible.length === 0 ? (
+          <p className="adm-dim p-8 text-center text-sm">
+            {products.length === 0 ? 'No products yet. Tap Add product to create one.' : 'No products match your search.'}
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {visible.map(p => (
+              <li key={p.id} className="adm-soft flex items-center gap-3 p-3">
+                {p.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.image_url} alt={p.name} className="h-16 w-16 shrink-0 rounded-xl border border-white/10 object-cover" />
+                ) : (
+                  <div className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-white/8 text-white/40">
+                    <ImageIcon className="h-5 w-5" />
+                  </div>
+                )}
+
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{p.name}</p>
+                  <p className="adm-dim truncate text-xs">{p.cat_name || 'No category'} · /{p.slug}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <span className="mr-1 text-sm font-bold text-[color:var(--a-gold)]">PKR {Number(p.price).toLocaleString()}</span>
+                    <Chip tone={p.is_active ? 'emerald' : 'neutral'}>{p.is_active ? 'Active' : 'Inactive'}</Chip>
+                    {!!p.is_featured && <Chip tone="gold">Featured</Chip>}
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+                  <button onClick={() => openModal(p)} className="adm-icon" title="Edit" aria-label={`Edit ${p.name}`}>
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <form action={deleteProduct}>
+                    <input type="hidden" name="id" value={p.id} />
+                    <button
+                      type="submit"
+                      onClick={e => {
+                        if (!confirm('Are you sure you want to delete this product?')) e.preventDefault();
+                      }}
+                      className="adm-icon adm-icon-danger"
+                      title="Delete"
+                      aria-label={`Delete ${p.name}`}
                     >
-                      <span className={`w-1.5 h-1.5 rounded-full ${p.is_active ? 'bg-green-600' : 'bg-gray-400'}`} />
-                      {p.is_active ? 'Active' : 'Inactive'}
-                    </span>
-                  </td>
-                  <td className="p-4 text-right">
-                    <div className="inline-flex items-center gap-2">
-                      <button
-                        onClick={() => openModal(p)}
-                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"
-                        title="Edit"
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </button>
-                      <form action={deleteProduct}>
-                        <input type="hidden" name="id" value={p.id} />
-                        <button
-                          type="submit"
-                          onClick={(e) => {
-                            if (!confirm('Are you sure you want to delete this product?')) e.preventDefault();
-                          }}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
-                          title="Delete"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </form>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {products.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="p-8 text-center text-gray-500">
-                    No products found. Click Add Product to create one.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      {/* Modal */}
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* floating add button (phones) */}
+      <button
+        onClick={() => openModal(null)}
+        aria-label="Add product"
+        className="adm-btn adm-btn-primary fixed bottom-24 right-4 z-30 !h-14 !w-14 !rounded-full !p-0 shadow-2xl sm:hidden"
+      >
+        <Plus className="h-6 w-6" />
+      </button>
+
+      {/* form sheet */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center p-5 border-b">
-              <h2 className="text-lg font-bold">
-                {editingProduct ? 'Edit Product' : 'Add New Product'}
-              </h2>
-              <button onClick={closeModal} className="p-1 text-gray-400 hover:text-gray-600">
-                <X className="w-5 h-5" />
+        <div className="adm-sheet-bg" onClick={e => e.target === e.currentTarget && closeModal()}>
+          <div className="adm-sheet" role="dialog" aria-modal="true" aria-label={editingProduct ? 'Edit product' : 'Add product'}>
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <h2 className="font-editorial text-4xl leading-none">{editingProduct ? 'Edit product' : 'New product'}</h2>
+              <button onClick={closeModal} className="adm-icon" aria-label="Close">
+                <X className="h-5 w-5" />
               </button>
             </div>
 
             <form
-              action={async (formData) => {
+              action={async formData => {
                 await saveProduct(formData);
                 closeModal();
               }}
-              className="p-6 space-y-4"
+              className="space-y-5"
             >
               {editingProduct && <input type="hidden" name="id" value={editingProduct.id} />}
               <input type="hidden" name="image_url" value={imageUrl} />
 
-              {/* Image Upload */}
               <div>
-                <div className="text-sm font-medium text-gray-700 mb-1">Product Image</div>
+                <span className="adm-label">Product image</span>
                 <div className="flex items-center gap-4">
                   {imageUrl ? (
-                    <img src={imageUrl} alt="Preview" className="w-20 h-20 rounded-lg object-cover border" />
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={imageUrl} alt="Preview" className="h-24 w-24 rounded-2xl border border-white/10 object-cover" />
                   ) : (
-                    <div className="w-20 h-20 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400">
-                      <ImageIcon className="w-6 h-6" />
+                    <div className="adm-dim grid h-24 w-24 place-items-center rounded-2xl border-2 border-dashed border-white/20">
+                      <ImageIcon className="h-6 w-6" />
                     </div>
                   )}
-                  <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50">
+                  <label className="adm-btn adm-btn-ghost adm-btn-sm cursor-pointer">
                     {uploading ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin" /> Uploading...
+                        <Loader2 className="h-4 w-4 animate-spin" /> Uploading…
                       </>
                     ) : (
                       <>
-                        <Upload className="w-4 h-4" /> Choose Image
+                        <Upload className="h-4 w-4" /> {imageUrl ? 'Replace image' : 'Choose image'}
                       </>
                     )}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileUpload}
-                      disabled={uploading}
-                      className="hidden"
-                    />
+                    <input type="file" accept="image/*" onChange={handleFileUpload} disabled={uploading} className="sr-only" />
                   </label>
                 </div>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <div className="text-xs font-medium text-gray-600 mb-1">Product Name</div>
-                  <input
-                    name="name"
-                    required
-                    defaultValue={editingProduct?.name || ''}
-                    placeholder="e.g. Gold Charm Bracelet"
-                    className="w-full p-2.5 border rounded-lg text-sm"
-                  />
-                </div>
-                <div>
-                  <div className="text-xs font-medium text-gray-600 mb-1">Slug</div>
-                  <input
-                    name="slug"
-                    required
-                    defaultValue={editingProduct?.slug || ''}
-                    placeholder="gold-charm-bracelet"
-                    className="w-full p-2.5 border rounded-lg text-sm"
-                  />
-                </div>
-                <div>
-                  <div className="text-xs font-medium text-gray-600 mb-1">Category</div>
-                  {React.createElement(
-                    'select',
-                    {
-                      name: 'category_id',
-                      defaultValue: editingProduct?.category_id || categories[0]?.id,
-                      className: 'w-full p-2.5 border rounded-lg text-sm bg-white',
-                    },
-                    categories.map((c) =>
-                      React.createElement('option', { key: c.id, value: c.id }, c.name)
-                    )
-                  )}
-                </div>
-                <div>
-                  <div className="text-xs font-medium text-gray-600 mb-1">Price (PKR)</div>
-                  <input
-                    name="price"
-                    type="number"
-                    required
-                    defaultValue={editingProduct?.price || ''}
-                    placeholder="2500"
-                    className="w-full p-2.5 border rounded-lg text-sm"
-                  />
-                </div>
-                <div>
-                  <div className="text-xs font-medium text-gray-600 mb-1">Material</div>
-                  <input
-                    name="material"
-                    defaultValue={editingProduct?.material || ''}
-                    placeholder="Stainless Steel"
-                    className="w-full p-2.5 border rounded-lg text-sm"
-                  />
-                </div>
-                <div>
-                  <div className="text-xs font-medium text-gray-600 mb-1">Plating</div>
-                  <input
-                    name="plating"
-                    defaultValue={editingProduct?.plating || ''}
-                    placeholder="18K Gold"
-                    className="w-full p-2.5 border rounded-lg text-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className="text-xs font-medium text-gray-600 mb-1">Description</div>
-                <textarea
-                  name="description"
-                  rows={3}
-                  defaultValue={editingProduct?.description || ''}
-                  placeholder="Product details..."
-                  className="w-full p-2.5 border rounded-lg text-sm"
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Product name" name="name" required defaultValue={editingProduct?.name} placeholder="Gold charm bracelet" />
+                <Field label="Slug" name="slug" required defaultValue={editingProduct?.slug} placeholder="gold-charm-bracelet" />
+                <SelectField
+                  label="Category"
+                  name="category_id"
+                  defaultValue={editingProduct?.category_id || categories[0]?.id}
+                  options={categories.map(c => [c.id, c.name] as [number, string])}
                 />
+                <Field label="Price (PKR)" name="price" type="number" required defaultValue={editingProduct?.price} placeholder="2500" />
+                <Field label="Material" name="material" defaultValue={editingProduct?.material} placeholder="Stainless steel" />
+                <Field label="Plating" name="plating" defaultValue={editingProduct?.plating} placeholder="18K gold" />
               </div>
 
-              {/* Toggles */}
-              <div className="flex items-center gap-6 pt-2">
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    name="is_active"
-                    defaultChecked={editingProduct ? !!editingProduct.is_active : true}
-                    className="sr-only peer"
-                  />
-                  <div className="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-green-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
-                  <span className="ml-3 text-sm font-medium text-gray-700">Active</span>
-                </label>
+              <label className="block">
+                <span className="adm-label">Description</span>
+                <textarea name="description" rows={3} defaultValue={editingProduct?.description || ''} placeholder="Product details…" className="adm-input" />
+              </label>
 
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    name="is_featured"
-                    defaultChecked={!!editingProduct?.is_featured}
-                    className="sr-only peer"
-                  />
-                  <div className="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:bg-amber-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
-                  <span className="ml-3 text-sm font-medium text-gray-700">Featured</span>
-                </label>
+              <div className="flex flex-wrap items-center gap-x-8">
+                <Switch name="is_active" label="Active" defaultChecked={editingProduct ? !!editingProduct.is_active : true} />
+                <Switch name="is_featured" label="Featured" defaultChecked={!!editingProduct?.is_featured} />
               </div>
 
-              {/* Buttons */}
-              <div className="flex justify-end gap-3 pt-4 border-t">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={uploading}
-                  className="px-5 py-2 text-sm font-medium text-white bg-black rounded-lg hover:bg-gray-800 disabled:opacity-50"
-                >
-                  {uploading ? 'Wait for upload...' : editingProduct ? 'Update Product' : 'Save Product'}
+              <div className="flex flex-col-reverse gap-3 border-t border-white/10 pt-5 sm:flex-row sm:justify-end">
+                <button type="button" onClick={closeModal} className="adm-btn adm-btn-ghost">Cancel</button>
+                <button type="submit" disabled={uploading} className="adm-btn adm-btn-primary">
+                  {uploading ? 'Wait for upload…' : editingProduct ? 'Update product' : 'Save product'}
                 </button>
               </div>
             </form>

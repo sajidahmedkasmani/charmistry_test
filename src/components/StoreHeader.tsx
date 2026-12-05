@@ -4,19 +4,22 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ShoppingBag, Menu, X, Sparkle } from 'lucide-react';
+// import { DEFAULT_HEADER_CONFIG, type HeaderConfig } from '@/lib/header-data';
+import { DEFAULT_HEADER_CONFIG, type HeaderConfig } from '@/lib/header-types';
 
-const NAV = [
-  { href: '/', label: 'Home' },
-  { href: '/products', label: 'Shop' },
-  { href: '/about-us', label: 'About us' },
-  { href: '/contact-us', label: 'Contact us' },
-  // { href: '/#faq', label: 'FAQs' },
-];
-
-export default function StoreHeader() {
+export default function StoreHeader({
+  initialConfig = DEFAULT_HEADER_CONFIG,
+}: {
+  initialConfig?: HeaderConfig;
+}) {
   const pathname = usePathname();
+  const [config, setConfig] = useState<HeaderConfig>(initialConfig);
   const [cartCount, setCartCount] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setConfig(initialConfig);
+  }, [initialConfig]);
 
   useEffect(() => {
     let active = true;
@@ -32,26 +35,50 @@ export default function StoreHeader() {
     };
   }, [pathname]);
 
+  useEffect(() => {
+  let active = true;
+  fetch('/api/header', { cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : null))
+    .then((data: HeaderConfig | null) => {
+      if (!active || !data) return;
+      setConfig(prev => ({
+        ...prev,
+        ...data,
+        navItems:
+          Array.isArray(data.navItems) && data.navItems.length > 0
+            ? data.navItems
+            : prev.navItems,
+      }));
+    })
+    .catch(() => {});
+  return () => {
+    active = false;
+  };
+}, [pathname]);
+
   useEffect(() => setMenuOpen(false), [pathname]);
 
   return (
     <header className="sticky top-0 z-40">
-      <div className="bg-ink px-4 py-2 text-center text-xs text-white">
-        Best Artificial Jewelry in Pakistan now
-        <span className="hidden sm:inline"> &nbsp;|&nbsp; Cash on delivery across Pakistan</span>
-      </div>
+      {config.showAnnouncement && config.announcementText && (
+        <div className="bg-ink px-4 py-2 text-center text-xs text-white">
+          {config.announcementText}
+          {config.announcementSecondary && (
+            <span className="hidden sm:inline"> &nbsp;|&nbsp; {config.announcementSecondary}</span>
+          )}
+        </div>
+      )}
 
       <div className="border-b border-sand bg-pearl/95 backdrop-blur-xl">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" className="font-serif text-[26px] font-semibold leading-none tracking-tight text-ink">
-            Charmistry 
-            {/* <span className="text-xs">Handmade jewelry</span> */}
+            {config.brandName}
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-9 text-sm font-medium text-ink/75 md:flex">
-            {NAV.map(l => (
+            {config.navItems.map(l => (
               <Link
-                key={l.href}
+                key={`${l.href}-${l.label}`}
                 href={l.href}
                 className={`border-b-2 py-1 transition-colors hover:text-wine ${
                   pathname === l.href ? 'border-wine text-wine' : 'border-transparent'
@@ -79,7 +106,7 @@ export default function StoreHeader() {
             <Link
               href="/customize"
               className="bg-gilt relative inline-flex items-center gap-2 rounded-full border border-ink/20 px-4 py-2 text-sm font-semibold text-ink transition hover:border-wine hover:text-wine"
-              aria-label={`Shopping bag, ${cartCount} item${cartCount === 1 ? '' : 's'}`}
+              aria-label="Customize yours"
             >
               <Sparkle className="h-4 w-4 shrink-0 text-wine" />
               <span>Customize yours</span>
@@ -98,8 +125,12 @@ export default function StoreHeader() {
 
         {menuOpen && (
           <nav aria-label="Mobile" className="border-t border-sand bg-pearl px-4 pb-5 pt-2 md:hidden">
-            {NAV.map(l => (
-              <Link key={l.href} href={l.href} className="block border-b border-sand py-3.5 font-serif text-xl text-ink last:border-0">
+            {config.navItems.map(l => (
+              <Link
+                key={`${l.href}-${l.label}`}
+                href={l.href}
+                className="block border-b border-sand py-3.5 font-serif text-xl text-ink last:border-0"
+              >
                 {l.label}
               </Link>
             ))}

@@ -323,3 +323,100 @@ export async function deleteSubscriber(formData: FormData) {
   await pool.query('DELETE FROM newsletter_subscribers WHERE id = ?', [Number(formData.get('id'))]);
   revalidatePath('/admin/subscribers');
 }
+
+// users
+
+
+export async function saveUser(formData: FormData) {
+  const id = String(formData.get('id') || '').trim();
+  const name = String(formData.get('name') || '').trim();
+  const email = String(formData.get('email') || '').trim();
+  const role = String(formData.get('role') || 'customer').trim();
+  const password = String(formData.get('password') || '').trim();
+  const is_active = formData.get('is_active') === 'on' || formData.get('is_active') === 'true' ? 1 : 0;
+
+  if (!name || !email) {
+    throw new Error('Name and email are required.');
+  }
+
+  if (!id && !password) {
+    throw new Error('Password is required for a new user.');
+  }
+
+  const password_hash = password ? await bcrypt.hash(password, 10) : null;
+
+  if (id) {
+    await pool.execute(
+      password_hash
+        ? 'UPDATE users SET name = ?, email = ?, role = ?, password_hash = ?, is_active = ? WHERE id = ?'
+        : 'UPDATE users SET name = ?, email = ?, role = ?, is_active = ? WHERE id = ?',
+      password_hash
+        ? [name, email, role, password_hash, is_active, id]
+        : [name, email, role, is_active, id]
+    );
+  } else {
+    await pool.execute(
+      'INSERT INTO users (name, email, role, password_hash, is_active) VALUES (?, ?, ?, ?, ?)',
+      [name, email, role, password_hash, is_active]
+    );
+  }
+
+  revalidatePath('/admin/users');
+}
+
+export async function deleteUser(formData: FormData) {
+  const id = formData.get('id');
+  if (!id) return;
+
+  // Replace with your actual DB delete query, e.g.:
+  await db.query('DELETE FROM users WHERE id = ?', [id]);
+
+  revalidatePath('/admin/users');
+}
+
+
+// header settings
+export async function saveHeaderSettings(formData: FormData) {
+  const me = await requireAuth('admin');
+  if (!can(me, 'edit')) return;
+
+  const announcementText = String(formData.get('announcement_text') ?? '').trim();
+  const announcementSecondary = String(formData.get('announcement_secondary') ?? '').trim();
+  const showAnnouncement = formData.get('show_announcement') ? '1' : '0';
+  const brandName = String(formData.get('brand_name') ?? 'Charmistry').trim() || 'Charmistry';
+  const rawNav = String(formData.get('header_nav_json') ?? '').trim();
+
+  let navItems: { label: string; href: string }[] = [];
+  if (rawNav) {
+    try {
+      const parsed = JSON.parse(rawNav);
+      if (Array.isArray(parsed)) {
+        navItems = parsed
+          .map(item => ({
+            label: String(item?.label ?? '').trim(),
+            href: String(item?.href ?? '').trim(),
+          }))
+          .filter(item => item.label && item.href);
+      }
+    } catch {
+      return;
+    }
+  }
+
+  const entries: [string, string][] = [
+    ['announcement_text', announcementText],
+    ['announcement_secondary', announcementSecondary],
+    ['show_announcement', showAnnouncement],
+    ['brand_name', brandName],
+    ['header_nav_items', JSON.stringify(navItems)],
+  ];
+
+  for (const [key, val] of entries) {
+    await pool.query(
+      'INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)',
+      [key, val]
+    );
+  }
+
+  revalidatePath('/', 'layout');
+}

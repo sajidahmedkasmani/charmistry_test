@@ -63,13 +63,13 @@ export default function MediaUploader({ kind, action, label, accept, maxMb }: Pr
   return (
     <div>
       <label
-        className={`flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition ${
-          busy ? 'border-[#6d172b]/40 bg-[#faf3eb]' : 'border-gray-300 hover:border-[#6d172b] hover:bg-[#faf3eb] cursor-pointer'
+        className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition ${
+          busy ? 'border-[color:var(--a-gold)]/50 bg-white/5' : 'cursor-pointer border-white/20 hover:border-[color:var(--a-gold)] hover:bg-white/5'
         }`}
       >
-        <UploadCloud className="w-7 h-7 text-[#6d172b]" />
-        <span className="text-sm font-semibold text-gray-900">{busy ? `Uploading… ${progress}%` : label}</span>
-        <span className="text-xs text-gray-500">Max {maxMb} MB</span>
+        <UploadCloud className="h-7 w-7 text-[color:var(--a-gold)]" />
+        <span className="text-sm font-semibold">{busy ? `Uploading… ${progress}%` : label}</span>
+        <span className="adm-dim text-xs">Max {maxMb} MB</span>
         <input
           ref={inputRef}
           type="file"
@@ -83,11 +83,11 @@ export default function MediaUploader({ kind, action, label, accept, maxMb }: Pr
         />
       </label>
       {busy && (
-        <div className="mt-3 h-1.5 rounded-full bg-gray-200 overflow-hidden" role="progressbar" aria-valuenow={progress ?? 0} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full bg-[#6d172b] transition-all" style={{ width: `${progress}%` }} />
+        <div className="mt-3 h-1.5 rounded-full bg-white/15 overflow-hidden" role="progressbar" aria-valuenow={progress ?? 0} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-full bg-[color:var(--a-gold)] transition-all" style={{ width: `${progress}%` }} />
         </div>
       )}
-      {error && <p className="mt-3 text-sm text-red-600" role="alert">{error}</p>}
+      {error && <p className="mt-3 text-sm text-[color:var(--a-rose)]" role="alert">{error}</p>}
     </div>
   );
 }

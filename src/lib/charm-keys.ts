@@ -1,0 +1,18 @@
+export const CHARM_ART_KEYS = [
+  { key: 'cherry', label: 'Cherries' },
+  { key: 'bow', label: 'Coquette Bow' },
+  { key: 'flower', label: 'Blossom Flower' },
+  { key: 'pearl', label: 'Pearl Heart' },
+  { key: 'fly', label: 'Butterfly' },
+  { key: 'snow', label: 'Snowflake' },
+  { key: 'heart', label: 'Ruby Heart' },
+  { key: 'clover', label: 'Lucky Clover' },
+  { key: 'lock', label: 'Padlock' },
+  { key: 'a', label: 'Initial Medallion' },
+  { key: 'moon', label: 'Crescent Moon' },
+  { key: 'star', label: 'North Star' },
+  { key: 'evil_eye', label: 'Evil Eye' },
+  { key: 'sun', label: 'Sunburst' },
+  { key: 'crown', label: 'Royal Crown' },
+  { key: 'diamond', label: 'Solitaire Gem' },
+] as const;

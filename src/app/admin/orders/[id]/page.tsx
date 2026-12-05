@@ -7,6 +7,8 @@ import { formatPKR } from '@/lib/bracelet-config';
 import { BraceletPreview } from '@/components/CharmBar/BraceletPreview';
 import { CharmSvg } from '@/lib/charms-svg';
 import type { CustomBraceletData } from '@/lib/types';
+import { ArrowLeft } from 'lucide-react';
+import { Chip, Glass, STATUS_TONE } from '../../ui';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,61 +23,56 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const [itemRows]: any = await pool.query('SELECT * FROM order_items WHERE order_id = ?', [id]);
   const items = itemRows as any[];
 
+  const spec = 'adm-soft p-3.5';
+  const specLabel = 'adm-dim block text-[11px] font-bold';
+
   return (
-    <div className="max-w-5xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-6">
+      <div className="adm-in flex flex-wrap items-end justify-between gap-4">
         <div>
-          <Link href="/admin/orders" className="text-xs font-semibold text-gray-500 hover:text-gray-900">
-            ← Back to All Orders
+          <Link href="/admin/orders" className="adm-dim inline-flex items-center gap-1.5 text-sm font-semibold hover:text-white">
+            <ArrowLeft className="h-4 w-4" /> All orders
           </Link>
-          <h1 className="text-3xl font-bold text-gray-900 mt-1">Order #{order.id}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <h1 className="font-editorial text-[clamp(2.4rem,7vw,3.6rem)] leading-none">Order #{order.id}</h1>
+            <Chip tone={STATUS_TONE[order.status] ?? 'neutral'}>{order.status}</Chip>
+          </div>
         </div>
 
-        {/* Status Updater */}
-        <form action={updateOrderStatus} className="flex items-center gap-2 bg-white px-4 py-2.5 rounded-xl border border-gray-200 shadow-sm">
+        <form action={updateOrderStatus} className="adm-glass flex w-full items-center gap-2 p-2.5 sm:w-auto">
           <input type="hidden" name="id" value={order.id} />
-          <label className="text-xs font-bold text-gray-500">Status:</label>
-          <select
-            name="status"
-            defaultValue={order.status}
-            className="p-1.5 border rounded-lg text-sm font-semibold bg-white"
-          >
+          <label htmlFor="status" className="sr-only">Status</label>
+          <select id="status" name="status" defaultValue={order.status} className="adm-input !min-h-[44px] flex-1 !rounded-full capitalize sm:w-44">
             {['pending', 'confirmed', 'crafting', 'shipped', 'delivered', 'cancelled'].map(s => (
-              <option key={s} value={s}>
-                {s.toUpperCase()}
-              </option>
+              <option key={s} value={s}>{s}</option>
             ))}
           </select>
-          <button className="px-3.5 py-1.5 rounded-lg bg-[#6d172b] text-white text-xs font-bold hover:bg-[#521020]">
-            Update
-          </button>
+          <button className="adm-btn adm-btn-primary adm-btn-sm">Update</button>
         </form>
       </div>
 
-      {/* Customer & Order Summary */}
-      <div className="grid md:grid-cols-3 gap-4">
-        <div className="md:col-span-2 bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-1.5 text-sm">
-          <h2 className="font-bold text-gray-900 text-base mb-2">Customer &amp; Shipping</h2>
-          <p><strong className="text-gray-600">Name:</strong> {order.customer_name}</p>
-          <p><strong className="text-gray-600">Email:</strong> {order.customer_email}</p>
-          <p><strong className="text-gray-600">Phone:</strong> {order.customer_phone || '—'}</p>
-          <p><strong className="text-gray-600">Address:</strong> {order.shipping_address || '—'}</p>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm flex flex-col justify-between">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Order Total</span>
-            <p className="text-3xl font-black text-[#6d172b] mt-1">{formatPKR(order.total)}</p>
-          </div>
-          <p className="text-xs text-gray-500 mt-3">
-            Placed: {order.created_at ? new Date(order.created_at).toLocaleString() : '—'}
+      <div className="grid gap-4 md:grid-cols-3">
+        <Glass className="space-y-2.5 p-5 text-sm md:col-span-2 sm:p-6">
+          <h2 className="font-editorial mb-3 text-3xl leading-none">Customer &amp; shipping</h2>
+          <p><span className="adm-dim">Name </span><br className="sm:hidden" /><strong>{order.customer_name}</strong></p>
+          <p><span className="adm-dim">Email </span><br className="sm:hidden" /><strong className="break-all">{order.customer_email}</strong></p>
+          <p><span className="adm-dim">Phone </span><br className="sm:hidden" />
+            {order.customer_phone ? <a href={`tel:${order.customer_phone}`} className="font-bold text-[color:var(--a-gold)]">{order.customer_phone}</a> : '—'}
           </p>
-        </div>
+          <p><span className="adm-dim">Address </span><br className="sm:hidden" /><strong>{order.shipping_address || '—'}</strong></p>
+        </Glass>
+
+        <Glass className="flex flex-col justify-between p-5 sm:p-6" delay={0.08}>
+          <div>
+            <span className="adm-dim text-xs font-semibold">Order total</span>
+            <p className="font-editorial mt-1 text-5xl leading-none text-[color:var(--a-gold)]">{formatPKR(order.total)}</p>
+          </div>
+          <p className="adm-dim mt-4 text-xs">Placed {order.created_at ? new Date(order.created_at).toLocaleString() : '—'}</p>
+        </Glass>
       </div>
 
-      {/* Items & Visual Custom Bracelet Assembly View */}
       <div className="space-y-4">
-        <h2 className="text-xl font-bold text-gray-900">Ordered Items ({items.length})</h2>
+        <h2 className="font-editorial text-3xl leading-none">Ordered items ({items.length})</h2>
 
         {items.map(item => {
           const custom: CustomBraceletData | null = item.custom_data
@@ -90,113 +87,77 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               : (custom?.charms ?? []).map(k => ({ svg_key: k, name: k, emoji: null, price: 0, a: 1.57 }));
 
           return (
-            <div key={item.id} className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
-              <div className="flex flex-wrap justify-between items-start gap-2 pb-4 border-b border-gray-100">
+            <Glass key={item.id} className="p-5 sm:p-6" delay={0.12}>
+              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-white/10 pb-4">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-lg text-gray-900">{item.name}</span>
-                    {item.item_type === 'custom_bracelet' && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#6d172b] text-white text-[10px] font-bold uppercase tracking-wider">
-                        Custom Bracelet
-                      </span>
-                    )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-lg font-bold">{item.name}</span>
+                    {item.item_type === 'custom_bracelet' && <Chip tone="gold">Custom bracelet</Chip>}
                   </div>
-                  <p className="text-xs text-gray-500 mt-0.5">Quantity: {item.quantity ?? 1}</p>
+                  <p className="adm-dim mt-0.5 text-xs">Quantity {item.quantity ?? 1}</p>
                 </div>
-                <span className="font-bold text-lg text-[#6d172b]">{formatPKR(item.price)}</span>
+                <span className="text-lg font-bold text-[color:var(--a-gold)]">{formatPKR(item.price)}</span>
               </div>
 
               {item.item_type === 'custom_bracelet' && custom && (
-                <div className="mt-5 grid lg:grid-cols-[360px_1fr] gap-6 items-start">
-                  {/* EXACT VISUAL BRACELET AS BUILT BY CUSTOMER */}
+                <div className="mt-5 grid items-start gap-6 lg:grid-cols-[360px_1fr]">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
-                      Visual Bracelet Preview (Exact Layout)
-                    </p>
-                    <BraceletPreview
-                      colorHex={custom.chainColorHex || '#d4af37'}
-                      designStyle={custom.chainDesign || 'cable'}
-                      size={custom.size || 'M'}
-                      placedCharms={custom.placedCharms}
-                      charmKeys={custom.charms}
-                    />
+                    <p className="adm-dim mb-2 text-xs font-bold">Exact layout built by the customer</p>
+                    <div className="overflow-hidden rounded-2xl bg-[#fbf5ee] p-2">
+                      <BraceletPreview
+                        colorHex={custom.chainColorHex || '#d4af37'}
+                        designStyle={custom.chainDesign || 'cable'}
+                        size={custom.size || 'M'}
+                        placedCharms={custom.placedCharms}
+                        charmKeys={custom.charms}
+                      />
+                    </div>
                   </div>
 
-                  {/* JEWELER ASSEMBLY SPEC SHEET */}
                   <div className="space-y-4">
-                    <div className="grid sm:grid-cols-3 gap-3">
-                      <div className="rounded-xl bg-[#fcf8f3] border border-[#ebd9c8] p-3">
-                        <span className="block text-[10px] font-bold uppercase tracking-wider text-[#9b6c2c]">
-                          Chain &amp; Design
-                        </span>
-                        <span className="font-bold text-sm text-gray-900">{custom.chainName}</span>
-                        <span className="block text-xs text-gray-500 capitalize">
-                          {custom.chainDesign || 'cable'} links
-                        </span>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <div className={spec}>
+                        <span className={specLabel}>Chain &amp; design</span>
+                        <span className="text-sm font-bold">{custom.chainName}</span>
+                        <span className="adm-dim block text-xs capitalize">{custom.chainDesign || 'cable'} links</span>
                       </div>
-                      <div className="rounded-xl bg-[#fcf8f3] border border-[#ebd9c8] p-3">
-                        <span className="block text-[10px] font-bold uppercase tracking-wider text-[#9b6c2c]">
-                          Color / Finish
-                        </span>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <span
-                            className="w-3.5 h-3.5 rounded-full border border-black/20 shrink-0"
-                            style={{ backgroundColor: custom.chainColorHex || '#d4af37' }}
-                          />
-                          <span className="font-bold text-sm text-gray-900">
-                            {custom.chainColor || 'Standard'}
-                          </span>
+                      <div className={spec}>
+                        <span className={specLabel}>Colour / finish</span>
+                        <div className="mt-0.5 flex items-center gap-2">
+                          <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-white/30" style={{ backgroundColor: custom.chainColorHex || '#d4af37' }} />
+                          <span className="text-sm font-bold">{custom.chainColor || 'Standard'}</span>
                         </div>
                       </div>
-                      <div className="rounded-xl bg-[#fcf8f3] border border-[#ebd9c8] p-3">
-                        <span className="block text-[10px] font-bold uppercase tracking-wider text-[#9b6c2c]">
-                          Wrist Size
-                        </span>
-                        <span className="font-bold text-sm text-gray-900">
-                          {custom.sizeLabel || custom.size || 'M'}
-                        </span>
+                      <div className={spec}>
+                        <span className={specLabel}>Wrist size</span>
+                        <span className="text-sm font-bold">{custom.sizeLabel || custom.size || 'M'}</span>
                       </div>
                     </div>
 
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
-                        Assembly Order (Left → Right, {placedList.length} Charms)
-                      </p>
-                      <div className="grid sm:grid-cols-2 gap-2">
+                      <p className="adm-dim mb-2 text-xs font-bold">Assembly order, left to right ({placedList.length} charms)</p>
+                      <ol className="grid gap-2 sm:grid-cols-2">
                         {placedList.map((ch, idx) => (
-                          <div
-                            key={`${ch.svg_key}-${idx}`}
-                            className="flex items-center justify-between rounded-xl border border-gray-200 bg-gray-50 px-3 py-2"
-                          >
-                            <div className="flex items-center gap-2.5">
-                              <span className="w-5 h-5 rounded-full bg-[#6d172b] text-white text-[10px] font-bold grid place-items-center">
-                                {idx + 1}
-                              </span>
+                          <li key={`${ch.svg_key}-${idx}`} className="adm-soft flex items-center justify-between gap-3 px-3 py-2.5">
+                            <div className="flex min-w-0 items-center gap-3">
+                              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[color:var(--a-gold)] text-[11px] font-bold text-[color:var(--a-gold-ink)]">{idx + 1}</span>
                               <span className="text-2xl leading-none">
-                                <CharmSvg
-                                  id={ch.svg_key}
-                                  emoji={ch.emoji}
-                                  bailColor={custom.chainColorHex || '#d4af37'}
-                                />
+                                <CharmSvg id={ch.svg_key} emoji={ch.emoji} bailColor={custom.chainColorHex || '#d4af37'} />
                               </span>
-                              <div>
-                                <div className="text-xs font-bold text-gray-900">{ch.name}</div>
-                                <div className="text-[10px] text-gray-500">key: {ch.svg_key}</div>
+                              <div className="min-w-0">
+                                <div className="truncate text-sm font-bold">{ch.name}</div>
+                                <div className="adm-dim text-[11px]">key: {ch.svg_key}</div>
                               </div>
                             </div>
-                            {Number(ch.price) > 0 && (
-                              <span className="text-xs font-semibold text-gray-600">
-                                {formatPKR(ch.price)}
-                              </span>
-                            )}
-                          </div>
+                            {Number(ch.price) > 0 && <span className="adm-dim shrink-0 text-xs font-semibold">{formatPKR(ch.price)}</span>}
+                          </li>
                         ))}
-                      </div>
+                      </ol>
                     </div>
                   </div>
                 </div>
               )}
-            </div>
+            </Glass>
           );
         })}
       </div>
