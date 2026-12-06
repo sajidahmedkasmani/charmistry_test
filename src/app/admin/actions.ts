@@ -432,3 +432,34 @@ export async function saveHeaderSettings(formData: FormData) {
 
   revalidatePath('/', 'layout');
 }
+
+// footer
+
+export async function saveFooterSettings(formData: FormData) {
+  const me = await requireAuth('admin');
+  if (!can(me, 'edit')) return;
+
+  const entries: [string, string][] = [
+    ['footer_tagline', String(formData.get('footer_tagline') ?? '').trim()],
+    ['footer_description', String(formData.get('footer_description') ?? '').trim()],
+    ['social_instagram', String(formData.get('social_instagram') ?? '').trim()],
+    ['social_facebook', String(formData.get('social_facebook') ?? '').trim()],
+    ['social_whatsapp', String(formData.get('social_whatsapp') ?? '').trim()],
+    ['contact_location', String(formData.get('contact_location') ?? '').trim()],
+    ['contact_support_hours', String(formData.get('contact_support_hours') ?? '').trim()],
+    ['contact_email', String(formData.get('contact_email') ?? '').trim()],
+    ['contact_phone', String(formData.get('contact_phone') ?? '').trim()],
+    ['footer_shop_links', String(formData.get('footer_shop_links') ?? '[]').trim()],
+    ['footer_help_links', String(formData.get('footer_help_links') ?? '[]').trim()],
+  ];
+
+  for (const [key, val] of entries) {
+    await pool.query(
+      'INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)',
+      [key, val]
+    );
+  }
+
+  revalidatePath('/', 'layout');
+  revalidatePath('/admin/settings');
+}
