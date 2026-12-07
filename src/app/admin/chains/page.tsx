@@ -6,6 +6,7 @@ import { CHAIN_COLORS, CHAIN_DESIGNS, formatPKR } from '@/lib/bracelet-config';
 import { ChainLinksSvg } from '@/components/CharmBar/BraceletPreview';
 import DeleteButton from '../DeleteButton';
 import { Chip, Field, Glass, PageHeader, SelectField, Switch } from '../ui';
+import ChainSvgUpload from './ChainSvgUpload';
 
 export const dynamic = 'force-dynamic';
 
@@ -50,6 +51,7 @@ export default async function ChainsAdminPage() {
             <Field label="Extra price (PKR)" name="extra_price" type="number" defaultValue={0} />
             <div className="flex items-end"><Switch name="is_active" label="Active in Charm Bar" defaultChecked /></div>
             <Field label="Short description" name="description" wide placeholder="Elongated paperclip links in warm 18K gold" />
+            <ChainSvgUpload />
             <div className="sm:col-span-2 lg:col-span-3">
               <button className="adm-btn adm-btn-primary w-full sm:w-auto">Save chain</button>
             </div>
@@ -63,7 +65,7 @@ export default async function ChainsAdminPage() {
             <summary className="flex items-center gap-3.5 p-3.5 sm:p-4">
               <div className="grid h-12 w-16 shrink-0 place-items-center rounded-xl bg-[#fbf5ee]">
                 <svg viewBox="40 5 320 210" className="h-10 w-14">
-                  <ChainLinksSvg colorHex={c.color_hex || '#d4af37'} designStyle={c.design_style || 'cable'} sizeScale={0.95} />
+                  <ChainLinksSvg imageUrl={c.image_url} colorHex={c.color_hex || '#d4af37'} designStyle={c.design_style || 'cable'} sizeScale={0.95} />
                 </svg>
               </div>
               <div className="min-w-0 flex-1">
@@ -95,6 +97,7 @@ export default async function ChainsAdminPage() {
               <Field label="Extra price (PKR)" name="extra_price" type="number" defaultValue={c.extra_price} />
               <div className="flex items-end"><Switch name="is_active" label="Active" defaultChecked={!!c.is_active} /></div>
               <Field label="Description" name="description" defaultValue={c.description ?? ''} wide />
+              <ChainSvgUpload initialUrl={c.image_url} />
               <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-3">
                 <button className="adm-btn adm-btn-primary">Update chain</button>
                 <DeleteButton action={deleteChain} label="Delete" message={`Delete "${c.name}"?`} />

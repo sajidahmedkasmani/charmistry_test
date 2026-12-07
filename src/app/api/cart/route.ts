@@ -16,6 +16,7 @@ export type CartItem = {
   chainColor?: string;
   chainColorHex?: string;
   chainDesign?: string;
+  chainImageUrl?: string | null;
   size?: BraceletSizeCode;
   sizeLabel?: string;
   sizeExtra?: number;

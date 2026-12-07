@@ -23,10 +23,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ name
 
   const headers: Record<string, string> = {
     'Content-Type': type,
+    'X-Content-Type-Options': 'nosniff',
     'Accept-Ranges': 'bytes',
     // file names are unique (timestamp + random), so they can be cached forever
     'Cache-Control': 'public, max-age=31536000, immutable',
   };
+  if (type === 'image/svg+xml') {
+    headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+  }
 
   const range = req.headers.get('range');
   if (range) {

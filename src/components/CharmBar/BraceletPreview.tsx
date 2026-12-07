@@ -46,11 +46,13 @@ function shadeHex(hex: string, percent: number): string {
 }
 
 export function ChainLinksSvg({
+  imageUrl,
   colorHex = '#d4af37',
   designStyle = 'cable',
   sizeScale = 1,
   variant = 'bracelet',
 }: {
+  imageUrl?: string | null;
   colorHex?: string;
   designStyle?: ChainDesignStyle | string;
   sizeScale?: number;
@@ -61,6 +63,20 @@ export function ChainLinksSvg({
   const dark = shadeHex(colorHex, -28);
   const mid = colorHex;
   const light = shadeHex(colorHex, 28);
+
+  const safeImageUrl = imageUrl && /^\/media\/svg-[\w.-]+\.svg$/i.test(imageUrl) ? imageUrl : null;
+  if (safeImageUrl) {
+    return (
+      <image
+        href={safeImageUrl}
+        x={cx - rx}
+        y={cy - ry}
+        width={rx * 2}
+        height={ry * 2}
+        preserveAspectRatio="xMidYMid meet"
+      />
+    );
+  }
 
   if (designStyle === 'herringbone') {
     return (
@@ -237,6 +253,7 @@ export function ChainLinksSvg({
 export function BraceletPreview({
   colorHex = '#d4af37',
   designStyle = 'cable',
+  imageUrl,
   size = 'M',
   placedCharms = [],
   charmKeys = [],
@@ -245,6 +262,7 @@ export function BraceletPreview({
 }: {
   colorHex?: string;
   designStyle?: string;
+  imageUrl?: string | null;
   size?: BraceletSizeCode | string;
   placedCharms?: PlacedCharmData[];
   charmKeys?: string[];
@@ -273,7 +291,7 @@ export function BraceletPreview({
       }`}
     >
       <svg viewBox="0 0 400 310" className="w-full h-full drop-shadow-sm">
-        <ChainLinksSvg colorHex={colorHex} designStyle={designStyle} sizeScale={sizeObj.scale} variant={variant} />
+        <ChainLinksSvg imageUrl={imageUrl} colorHex={colorHex} designStyle={designStyle} sizeScale={sizeObj.scale} variant={variant} />
       </svg>
 
       {normalized.map((c, idx) => {

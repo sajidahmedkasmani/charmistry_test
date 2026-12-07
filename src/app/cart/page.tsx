@@ -101,6 +101,7 @@ export default function CartPage() {
                         variant={c.type === 'custom_necklace' ? 'necklace' : 'bracelet'}
                         colorHex={c.chainColorHex || '#d4af37'}
                         designStyle={c.chainDesign || 'cable'}
+                        imageUrl={c.chainImageUrl}
                         size={c.size || 'M'}
                         placedCharms={c.placedCharms}
                         charmKeys={c.charms}

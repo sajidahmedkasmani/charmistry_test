@@ -113,6 +113,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                         variant={isNecklace ? 'necklace' : 'bracelet'}
                         colorHex={custom.chainColorHex || '#d4af37'}
                         designStyle={custom.chainDesign || 'cable'}
+                        imageUrl={custom.chainImageUrl}
                         size={custom.size || 'M'}
                         placedCharms={custom.placedCharms}
                         charmKeys={custom.charms}

@@ -25,6 +25,22 @@ export default function CheckoutPage() {
       });
   }, []);
 
+  useEffect(() => {
+    fetch('/api/customer/auth', { cache: 'no-store' })
+      .then(async response => {
+        if (!response.ok) return;
+        const data = await response.json() as { customer?: { name: string; email: string } | null };
+        if (data.customer) {
+          setForm(current => ({
+            ...current,
+            name: current.name || data.customer!.name,
+            email: current.email || data.customer!.email,
+          }));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const total = cart.reduce((s, c) => s + Number(c.total) * (c.quantity ?? 1), 0);
 
   const placeOrder = async (e: React.FormEvent) => {
@@ -40,7 +56,7 @@ export default function CheckoutPage() {
       const data = await res.json();
       if (data.ok) {
         await fetch('/api/cart', { method: 'DELETE' });
-        router.push(`/order-success/${data.orderId}`);
+        router.push(`/order-success/${data.orderId}?email=${data.emailStatus || 'not-configured'}`);
         router.refresh();
       } else {
         setError(data.error ?? 'Order failed. Please try again.');
@@ -69,6 +85,11 @@ export default function CheckoutPage() {
             className="rounded-3xl border border-[#e7d8c9] bg-white p-6 sm:p-8 shadow-sm space-y-4"
           >
             <h2 className="font-serif text-2xl font-bold text-[#231115]">Delivery Details</h2>
+            <p className="text-sm text-[#6f575c]">
+              Checking out as a guest is always available.{' '}
+              <Link href="/account" className="font-bold text-[#6d172b] hover:underline">Sign in or create an account</Link>
+              {' '}to prefill your name and email.
+            </p>
 
             <div>
               <label className="block text-xs font-bold text-[#5c4348] mb-1.5">Full Name *</label>
@@ -166,6 +187,7 @@ export default function CheckoutPage() {
                           variant={c.type === 'custom_necklace' ? 'necklace' : 'bracelet'}
                           colorHex={c.chainColorHex || '#d4af37'}
                           designStyle={c.chainDesign || 'cable'}
+                          imageUrl={c.chainImageUrl}
                           size={c.size || 'M'}
                           placedCharms={c.placedCharms}
                           charmKeys={c.charms}

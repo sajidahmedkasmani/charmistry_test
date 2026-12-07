@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ShoppingBag, Menu, X, Sparkle } from 'lucide-react';
+import { ShoppingBag, Menu, X, Sparkle, UserRound } from 'lucide-react';
 // import { DEFAULT_HEADER_CONFIG, type HeaderConfig } from '@/lib/header-data';
 import { DEFAULT_HEADER_CONFIG, type HeaderConfig } from '@/lib/header-types';
 
@@ -91,6 +91,14 @@ export default function StoreHeader({
 
           <div className="flex items-center gap-2.5">
             <Link
+              href="/account"
+              className="hidden items-center gap-2 rounded-full border border-ink/20 px-3 py-2 text-sm font-semibold text-ink transition hover:border-wine hover:text-wine sm:inline-flex"
+              aria-label="Your account"
+            >
+              <UserRound className="h-4 w-4" />
+              <span className="hidden sm:inline">Account</span>
+            </Link>
+            <Link
               href="/cart"
               className="relative inline-flex items-center gap-2 rounded-full border border-ink/20 px-4 py-2 text-sm font-semibold text-ink transition hover:border-wine hover:text-wine"
               aria-label={`Shopping bag, ${cartCount} item${cartCount === 1 ? '' : 's'}`}
@@ -134,6 +142,9 @@ export default function StoreHeader({
                 {l.label}
               </Link>
             ))}
+            <Link href="/account" className="block border-b border-sand py-3.5 font-serif text-xl text-ink last:border-0">
+              My account
+            </Link>
           </nav>
         )}
       </div>

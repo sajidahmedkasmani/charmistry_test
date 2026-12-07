@@ -113,6 +113,7 @@ export default async function CustomizeInfo() {
                 <BraceletPreview
                   colorHex={previewChain?.color_hex || '#d4af37'}
                   designStyle={previewChain?.design_style || 'paperclip'}
+                  imageUrl={previewChain?.image_url}
                   size="M"
                   charmKeys={['cherry', 'bow', 'pearl', 'heart', 'star']}
                 />

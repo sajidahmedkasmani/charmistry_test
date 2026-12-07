@@ -305,6 +305,7 @@ export default function CharmBar({
             chainColor: selectedChain.color_name,
             chainColorHex: selectedChain.color_hex,
             chainDesign: selectedChain.design_style,
+            chainImageUrl: selectedChain.image_url,
             size,
             sizeLabel: `${size} (${sizeInfo.cm})`,
             sizeExtra: sizeInfo.extraPrice,
@@ -456,6 +457,7 @@ export default function CharmBar({
 
             <svg viewBox="0 0 400 310" className="absolute inset-0 w-full h-full pointer-events-none drop-shadow-md">
               <ChainLinksSvg
+                imageUrl={selectedChain?.image_url}
                 colorHex={selectedChain?.color_hex || '#d4af37'}
                 designStyle={selectedChain?.design_style || 'cable'}
                 sizeScale={sizeInfo.scale}
@@ -620,7 +622,7 @@ export default function CharmBar({
                   >
                     <div className="w-12 h-10 rounded-xl bg-[#f7ece0] border border-[#e6d4c3] shrink-0 overflow-hidden flex items-center justify-center">
                       <svg viewBox="40 5 320 210" className="w-11 h-9">
-                        <ChainLinksSvg colorHex={c.color_hex} designStyle={c.design_style} sizeScale={0.95} />
+                        <ChainLinksSvg imageUrl={c.image_url} colorHex={c.color_hex} designStyle={c.design_style} sizeScale={0.95} />
                       </svg>
                     </div>
                     <div className="min-w-0 flex-1">

@@ -4,16 +4,38 @@ import { pool } from '@/lib/db';
 import { formatPKR } from '@/lib/bracelet-config';
 import { BraceletPreview } from '@/components/CharmBar/BraceletPreview';
 import type { CustomBraceletData } from '@/lib/types';
+import type { RowDataPacket } from 'mysql2';
 
 export const dynamic = 'force-dynamic';
 
-export default async function OrderSuccess({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const [orderRows]: any = await pool.query('SELECT * FROM orders WHERE id = ?', [id]);
-  const [itemRows]: any = await pool.query('SELECT * FROM order_items WHERE order_id = ?', [id]);
+type OrderRow = RowDataPacket & {
+  id: number;
+  customer_name: string;
+  total: number;
+};
+
+type OrderItemRow = RowDataPacket & {
+  id: number;
+  name: string;
+  price: number;
+  quantity: number;
+  item_type: string;
+  custom_data: string | CustomBraceletData | null;
+};
+
+export default async function OrderSuccess({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ email?: string }>;
+}) {
+  const [{ id }, { email }] = await Promise.all([params, searchParams]);
+  const [orderRows] = await pool.query<OrderRow[]>('SELECT * FROM orders WHERE id = ?', [id]);
+  const [itemRows] = await pool.query<OrderItemRow[]>('SELECT * FROM order_items WHERE order_id = ?', [id]);
 
   const order = orderRows?.[0];
-  const items = (itemRows ?? []) as any[];
+  const items = itemRows ?? [];
 
   return (
     <div className="bg-[#faf7f2] min-h-screen py-14 px-4 sm:px-6">
@@ -31,6 +53,13 @@ export default async function OrderSuccess({ params }: { params: Promise<{ id: s
           <p className="mt-2 text-sm text-[#664e53]">
             Your order number is <strong className="text-[#6d172b]">#{id}</strong>. Our studio has received your design and will confirm via phone shortly.
           </p>
+          {email === 'sent' ? (
+            <p className="mt-2 text-sm text-emerald-700">Order confirmation email sent.</p>
+          ) : email === 'not-configured' ? (
+            <p className="mt-2 text-sm text-[#6f575c]">Your order is confirmed. Email confirmations will be available once email delivery is configured.</p>
+          ) : email === 'failed' ? (
+            <p className="mt-2 text-sm text-amber-700">Your order is confirmed, but we could not send the email. Please contact support if needed.</p>
+          ) : null}
         </div>
 
         {items.length > 0 && (
@@ -63,6 +92,7 @@ export default async function OrderSuccess({ params }: { params: Promise<{ id: s
                         variant={item.item_type === 'custom_necklace' ? 'necklace' : 'bracelet'}
                         colorHex={custom.chainColorHex || '#d4af37'}
                         designStyle={custom.chainDesign || 'cable'}
+                        imageUrl={custom.chainImageUrl}
                         size={custom.size || 'M'}
                         placedCharms={custom.placedCharms}
                         charmKeys={custom.charms}

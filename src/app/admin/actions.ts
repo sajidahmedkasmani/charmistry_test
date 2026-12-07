@@ -183,13 +183,17 @@ export async function saveChain(formData: FormData) {
   const rawSlug =
     String(formData.get('slug') ?? '').trim() ||
     `${rawName}-${rawColor}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const imageUrl = String(formData.get('image_url') ?? '').trim();
+  if (imageUrl && !/^\/media\/svg-[\w.-]+\.svg$/i.test(imageUrl)) {
+    throw new Error('Please upload a valid chain SVG file.');
+  }
 
   const data = {
     name: rawName,
     slug: rawSlug,
     base_price: Number(formData.get('base_price')) || 0,
     extra_price: Number(formData.get('extra_price')) || 0,
-    image_url: String(formData.get('image_url') ?? '').trim() || null,
+    image_url: imageUrl || null,
     is_active: formData.get('is_active') ? 1 : 0,
     color_name: rawColor,
     color_hex: String(formData.get('color_hex') ?? '#d4af37').trim(),

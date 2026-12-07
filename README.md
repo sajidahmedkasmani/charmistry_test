@@ -20,6 +20,23 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Customer accounts and order emails
+
+Guest checkout remains available. To enable customer registration and sign-in, run the account-table setup once against the configured MySQL database:
+
+```bash
+npm run setup:customer-accounts
+```
+
+Order confirmation emails use Resend. Add these server-only variables to the deployment environment to enable delivery (the sender address must be verified with Resend):
+
+```text
+RESEND_API_KEY=your_resend_api_key
+RESEND_FROM_EMAIL=Charmistry Orders <orders@your-verified-domain.com>
+```
+
+Without both variables, orders still complete normally and the confirmation page explains that email delivery is not configured.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

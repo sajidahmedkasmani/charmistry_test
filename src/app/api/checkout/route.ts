@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { ResultSetHeader } from 'mysql2';
 import { pool } from '@/lib/db';
 import type { BraceletSizeCode, JewelryMode, PlacedCharmData } from '@/lib/types';
+import { sendOrderConfirmationEmail } from '@/lib/order-email';
 
 type IncomingItem = {
   productId?: number | null;
@@ -14,6 +16,7 @@ type IncomingItem = {
   chainColor?: string;
   chainColorHex?: string;
   chainDesign?: string;
+  chainImageUrl?: string | null;
   size?: BraceletSizeCode;
   sizeLabel?: string;
   sizeExtra?: number;
@@ -29,8 +32,13 @@ export async function POST(req: NextRequest) {
       customer: { name: string; email: string; phone?: string; address?: string };
       items: IncomingItem[];
     };
+    const customerName = String(customer?.name ?? '').trim();
+    const customerEmail = String(customer?.email ?? '').trim();
 
-    if (!customer?.name || !customer?.email) {
+    if (
+      !customerName ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)
+    ) {
       return NextResponse.json({ ok: false, error: 'Name and email required' }, { status: 400 });
     }
     if (!Array.isArray(items) || items.length === 0) {
@@ -41,10 +49,10 @@ export async function POST(req: NextRequest) {
 
     await conn.beginTransaction();
 
-    const [orderResult]: any = await conn.query(
+    const [orderResult] = await conn.query<ResultSetHeader>(
       `INSERT INTO orders (customer_name, customer_email, customer_phone, shipping_address, total, status)
        VALUES (?,?,?,?,?, 'pending')`,
-      [customer.name, customer.email, customer.phone ?? null, customer.address ?? null, total]
+      [customerName, customerEmail, customer.phone ?? null, customer.address ?? null, total]
     );
     const orderId = orderResult.insertId;
 
@@ -59,6 +67,7 @@ export async function POST(req: NextRequest) {
             chainColor: it.chainColor ?? null,
             chainColorHex: it.chainColorHex ?? '#d4af37',
             chainDesign: it.chainDesign ?? 'cable',
+            chainImageUrl: /^\/media\/svg-[\w.-]+\.svg$/i.test(it.chainImageUrl ?? '') ? it.chainImageUrl : null,
             size: it.size ?? 'M',
             sizeLabel: it.sizeLabel ?? (jewelryType === 'necklace' ? 'M (18" (45 cm))' : 'M (17–18 cm)'),
             sizeExtra: it.sizeExtra ?? 0,
@@ -83,7 +92,14 @@ export async function POST(req: NextRequest) {
     }
 
     await conn.commit();
-    const res = NextResponse.json({ ok: true, orderId });
+    const emailStatus = await sendOrderConfirmationEmail({
+      orderId: Number(orderId),
+      name: customerName,
+      email: customerEmail,
+      total,
+      items,
+    });
+    const res = NextResponse.json({ ok: true, orderId, emailStatus });
     res.cookies.set('cart', '[]', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0 });
     return res;
   } catch (err) {

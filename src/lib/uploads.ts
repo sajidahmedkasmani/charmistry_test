@@ -13,6 +13,10 @@ export const UPLOAD_RULES = {
     maxBytes: 8 * 1024 * 1024,
     types: { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' } as Record<string, string>,
   },
+  svg: {
+    maxBytes: 2 * 1024 * 1024,
+    types: { 'image/svg+xml': '.svg' } as Record<string, string>,
+  },
 };
 
 export const MEDIA_CONTENT_TYPES: Record<string, string> = {
@@ -21,4 +25,5 @@ export const MEDIA_CONTENT_TYPES: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
   '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
 };

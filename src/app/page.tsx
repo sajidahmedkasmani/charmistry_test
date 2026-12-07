@@ -165,7 +165,7 @@ export default async function HomePage() {
               <img src={customizeImage} alt="A custom charm bracelet made in our studio" className="hero-zoom aspect-[4/5] w-full rounded-t-[999px] rounded-b-[32px] object-cover shadow-2xl" />
             ) : (
               <div className="float-soft rounded-t-[999px] rounded-b-[32px] border border-white/10 bg-white/5 p-6 backdrop-blur sm:p-10">
-                <BraceletPreview colorHex={previewChain?.color_hex || '#c9a24b'} designStyle={previewChain?.design_style || 'paperclip'} size="M" charmKeys={['cherry', 'bow', 'pearl', 'heart', 'star']} />
+                <BraceletPreview colorHex={previewChain?.color_hex || '#c9a24b'} designStyle={previewChain?.design_style || 'paperclip'} imageUrl={previewChain?.image_url} size="M" charmKeys={['cherry', 'bow', 'pearl', 'heart', 'star']} />
                 {chains.length > 0 && (
                   <div className="mt-6 flex items-center gap-3">
                     {chains.slice(0, 6).map(ch => (
@@ -245,6 +245,7 @@ export default async function HomePage() {
                 <BraceletPreview
                   colorHex={previewChain?.color_hex || '#d4af37'}
                   designStyle={previewChain?.design_style || 'paperclip'}
+                  imageUrl={previewChain?.image_url}
                   size="M"
                   charmKeys={['cherry', 'bow', 'pearl', 'heart', 'star']}
                 />

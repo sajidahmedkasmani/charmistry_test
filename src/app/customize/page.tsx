@@ -113,6 +113,7 @@ export default async function CharmBarPage() {
                   <BraceletPreview
                     colorHex={previewChain?.color_hex || '#c9a24b'}
                     designStyle={previewChain?.design_style || 'paperclip'}
+                    imageUrl={previewChain?.image_url}
                     size="M"
                     charmKeys={['cherry', 'bow', 'pearl', 'heart', 'star']}
                   />
@@ -198,6 +199,7 @@ export default async function CharmBarPage() {
                     variant="necklace"
                     colorHex={previewChain?.color_hex || '#c9a24b'}
                     designStyle={previewChain?.design_style || 'paperclip'}
+                    imageUrl={previewChain?.image_url}
                     size="M"
                     charmKeys={['cherry', 'bow', 'pearl', 'heart', 'star']}
                   />
