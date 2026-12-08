@@ -3,6 +3,7 @@ import type { ResultSetHeader } from 'mysql2';
 import { pool } from '@/lib/db';
 import type { BraceletSizeCode, JewelryMode, PlacedCharmData } from '@/lib/types';
 import { sendOrderConfirmationEmail } from '@/lib/order-email';
+import { isSavedChainArtworkUrl } from '@/lib/chain-artwork';
 
 type IncomingItem = {
   productId?: number | null;
@@ -67,7 +68,7 @@ export async function POST(req: NextRequest) {
             chainColor: it.chainColor ?? null,
             chainColorHex: it.chainColorHex ?? '#d4af37',
             chainDesign: it.chainDesign ?? 'cable',
-            chainImageUrl: /^\/media\/svg-[\w.-]+\.svg$/i.test(it.chainImageUrl ?? '') ? it.chainImageUrl : null,
+            chainImageUrl: isSavedChainArtworkUrl(it.chainImageUrl) ? it.chainImageUrl : null,
             size: it.size ?? 'M',
             sizeLabel: it.sizeLabel ?? (jewelryType === 'necklace' ? 'M (18" (45 cm))' : 'M (17–18 cm)'),
             sizeExtra: it.sizeExtra ?? 0,

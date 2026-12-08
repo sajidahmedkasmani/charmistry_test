@@ -8,6 +8,7 @@ import { setSession, clearSession, requireAuth, can } from '@/lib/auth';
 import fs from 'fs/promises';
 import path from 'path';
 import { UPLOAD_DIR } from '@/lib/uploads';
+import { isSavedChainArtworkUrl } from '@/lib/chain-artwork';
 
 // ---------- Auth ----------
 export async function loginAction(formData: FormData) {
@@ -184,8 +185,8 @@ export async function saveChain(formData: FormData) {
     String(formData.get('slug') ?? '').trim() ||
     `${rawName}-${rawColor}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const imageUrl = String(formData.get('image_url') ?? '').trim();
-  if (imageUrl && !/^\/media\/svg-[\w.-]+\.svg$/i.test(imageUrl)) {
-    throw new Error('Please upload a valid chain SVG file.');
+  if (imageUrl && !isSavedChainArtworkUrl(imageUrl)) {
+    throw new Error('Please upload a PNG or JPEG chain image and wait for Cloudinary to convert it.');
   }
 
   const data = {
@@ -338,6 +339,99 @@ export async function deleteSubscriber(formData: FormData) {
   if (!can(me, 'delete')) return;
   await pool.query('DELETE FROM newsletter_subscribers WHERE id = ?', [Number(formData.get('id'))]);
   revalidatePath('/admin/subscribers');
+}
+
+function getContentFormValue(formData: FormData, key: string, label: string, maxLength: number): string {
+  const value = String(formData.get(key) ?? '').trim();
+  if (!value) throw new Error(`${label} is required.`);
+  if (value.length > maxLength) throw new Error(`${label} must be ${maxLength} characters or fewer.`);
+  return value;
+}
+
+function getContentSortOrder(formData: FormData): number {
+  const value = Number(formData.get('sort_order') ?? 0);
+  if (!Number.isInteger(value) || value < 0) throw new Error('Display order must be a non-negative whole number.');
+  return value;
+}
+
+function getOptionalContentId(formData: FormData): number | null {
+  const rawId = String(formData.get('id') ?? '').trim();
+  if (!rawId) return null;
+  const id = Number(rawId);
+  if (!Number.isInteger(id) || id < 1) throw new Error('A valid content ID is required.');
+  return id;
+}
+
+export async function saveTestimonial(formData: FormData) {
+  const me = await requireAuth('admin');
+  if (!can(me, 'edit')) return;
+
+  const id = getOptionalContentId(formData);
+  const name = getContentFormValue(formData, 'name', 'Customer name', 120);
+  const city = getContentFormValue(formData, 'city', 'City', 120);
+  const quote = getContentFormValue(formData, 'quote', 'Review', 2000);
+  const item = getContentFormValue(formData, 'item', 'Purchased item', 255);
+  const sortOrder = getContentSortOrder(formData);
+  const isActive = formData.get('is_active') ? 1 : 0;
+
+  if (id) {
+    await pool.query(
+      'UPDATE homepage_testimonials SET name = ?, city = ?, quote = ?, item = ?, sort_order = ?, is_active = ? WHERE id = ?',
+      [name, city, quote, item, sortOrder, isActive, id]
+    );
+  } else {
+    await pool.query(
+      'INSERT INTO homepage_testimonials (name, city, quote, item, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?)',
+      [name, city, quote, item, sortOrder, isActive]
+    );
+  }
+  revalidatePath('/');
+  revalidatePath('/admin/homepage');
+}
+
+export async function deleteTestimonial(formData: FormData) {
+  const me = await requireAuth('admin');
+  if (!can(me, 'delete')) return;
+  const id = Number(formData.get('id'));
+  if (!Number.isInteger(id) || id < 1) throw new Error('A valid testimonial is required.');
+  await pool.query('DELETE FROM homepage_testimonials WHERE id = ?', [id]);
+  revalidatePath('/');
+  revalidatePath('/admin/homepage');
+}
+
+export async function saveFaq(formData: FormData) {
+  const me = await requireAuth('admin');
+  if (!can(me, 'edit')) return;
+
+  const id = getOptionalContentId(formData);
+  const question = getContentFormValue(formData, 'question', 'Question', 500);
+  const answer = getContentFormValue(formData, 'answer', 'Answer', 4000);
+  const sortOrder = getContentSortOrder(formData);
+  const isActive = formData.get('is_active') ? 1 : 0;
+
+  if (id) {
+    await pool.query(
+      'UPDATE homepage_faqs SET question = ?, answer = ?, sort_order = ?, is_active = ? WHERE id = ?',
+      [question, answer, sortOrder, isActive, id]
+    );
+  } else {
+    await pool.query(
+      'INSERT INTO homepage_faqs (question, answer, sort_order, is_active) VALUES (?, ?, ?, ?)',
+      [question, answer, sortOrder, isActive]
+    );
+  }
+  revalidatePath('/');
+  revalidatePath('/admin/homepage');
+}
+
+export async function deleteFaq(formData: FormData) {
+  const me = await requireAuth('admin');
+  if (!can(me, 'delete')) return;
+  const id = Number(formData.get('id'));
+  if (!Number.isInteger(id) || id < 1) throw new Error('A valid FAQ is required.');
+  await pool.query('DELETE FROM homepage_faqs WHERE id = ?', [id]);
+  revalidatePath('/');
+  revalidatePath('/admin/homepage');
 }
 
 // users

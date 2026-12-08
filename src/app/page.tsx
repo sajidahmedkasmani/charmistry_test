@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Check, Headphones, Truck, Banknote, ShieldCheck, Plus, Star, ArrowRight, ArrowUpRight } from 'lucide-react';
-import { getCategories, getChains, getCharms, getLatestProducts, getProducts, getHeroVideos, getSiteSettings } from '@/lib/data';
+import { getCategories, getChains, getCharms, getLatestProducts, getProducts, getHeroVideos, getSiteSettings, getTestimonials, getFaqs } from '@/lib/data';
 import { formatPKR } from '@/lib/bracelet-config';
 import { BraceletPreview } from '@/components/CharmBar/BraceletPreview';
 import { CategoryArt } from '@/components/ProductVisual';
@@ -12,7 +12,7 @@ import Reveal from '@/components/Reveal';
 import CategorySlider from '@/components/home/CategorySlider';
 import CustomizeInfo from '@/components/CustomizeInfo';
 // import { Reveal, SplitText } from '@/components/Reveal';
-import { TRUST_POINTS, TESTIMONIALS, FAQS } from '@/lib/home-content';
+import { TRUST_POINTS } from '@/lib/home-content';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,8 +48,8 @@ function SectionHeading({ index, title, text, href, linkLabel }: { index: string
 }
 
 export default async function HomePage() {
-  const [videos, categories, allProducts, latest, chains, charms, settings] = await Promise.all([
-    getHeroVideos(), getCategories(), getProducts(), getLatestProducts(10), getChains(), getCharms(), getSiteSettings(),
+  const [videos, categories, allProducts, latest, chains, charms, settings, testimonials, faqs] = await Promise.all([
+    getHeroVideos(), getCategories(), getProducts(), getLatestProducts(10), getChains(), getCharms(), getSiteSettings(), getTestimonials(), getFaqs(),
   ]);
 
   const counts = new Map<number, number>();
@@ -293,12 +293,12 @@ export default async function HomePage() {
       </section>
 
       {/* Testimonials */}
-      <section className="bg-blush py-20 sm:py-28">
+      {testimonials.length > 0 && <section className="bg-blush py-20 sm:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <SectionHeading index="04 — Reviews" title="What customers say" />
           <ul className="grid gap-12 md:grid-cols-3 md:gap-0">
-            {TESTIMONIALS.map((t, i) => (
-              <Reveal key={t.name} delay={i * 0.1} className={`md:px-9 ${i === 0 ? 'md:pl-0' : 'md:border-l md:border-ink/15'} ${i === TESTIMONIALS.length - 1 ? 'md:pr-0' : ''}`}>
+            {testimonials.map((t, i) => (
+              <Reveal key={t.id ?? `${t.name}-${i}`} delay={i * 0.1} className={`md:px-9 ${i === 0 ? 'md:pl-0' : 'md:border-l md:border-ink/15'} ${i === testimonials.length - 1 ? 'md:pr-0' : ''}`}>
                 <span aria-hidden="true" className="font-serif text-6xl leading-none text-wine/25">&ldquo;</span>
                 <div className="flex gap-0.5 text-brass" aria-label="5 out of 5 stars">
                   {Array.from({ length: 5 }).map((_, k) => <Star key={k} className="h-4 w-4 fill-current" />)}
@@ -310,10 +310,10 @@ export default async function HomePage() {
             ))}
           </ul>
         </div>
-      </section>
+      </section>}
 
       {/* FAQs */}
-      <section id="faq" className="scroll-mt-28 bg-pearl py-20 sm:py-28">
+      {faqs.length > 0 && <section id="faq" className="scroll-mt-28 bg-pearl py-20 sm:py-28">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
           <Reveal>
             <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.35em] text-wine">
@@ -323,8 +323,8 @@ export default async function HomePage() {
             <p className="mt-4 max-w-sm text-base leading-relaxed text-ink/60">Sizing, delivery, plating. Still unsure? Message us any time, we reply 24/7.</p>
           </Reveal>
           <Reveal delay={0.1} className="divide-y divide-ink/10 border-y border-ink/10">
-            {FAQS.map((f, i) => (
-              <details key={f.q} className="group py-5">
+            {faqs.map((f, i) => (
+              <details key={f.id ?? f.q} className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-left">
                   <span className="flex items-baseline gap-4">
                     <span className="font-serif text-sm italic text-wine/60">{String(i + 1).padStart(2, '0')}</span>
@@ -337,7 +337,7 @@ export default async function HomePage() {
             ))}
           </Reveal>
         </div>
-      </section>
+      </section>}
 
       {/* Newsletter */}
       <section className="on-dark relative overflow-hidden bg-wine py-20 sm:py-24">

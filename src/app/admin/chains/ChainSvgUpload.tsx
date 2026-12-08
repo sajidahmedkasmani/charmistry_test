@@ -14,14 +14,14 @@ export default function ChainSvgUpload({ initialUrl = '' }: { initialUrl?: strin
     try {
       const body = new FormData();
       body.append('file', file);
-      const response = await fetch('/api/admin/upload?kind=svg', { method: 'POST', body });
+      const response = await fetch('/api/admin/upload?kind=chain', { method: 'POST', body });
       const result = await response.json() as { url?: string; error?: string };
       if (!response.ok || !result.url) {
-        throw new Error(result.error || 'SVG upload failed. Please try again.');
+        throw new Error(result.error || 'Chain image processing failed. Please try again.');
       }
       setUrl(result.url);
     } catch (uploadError) {
-      setError(uploadError instanceof Error ? uploadError.message : 'SVG upload failed. Please try again.');
+      setError(uploadError instanceof Error ? uploadError.message : 'Chain image processing failed. Please try again.');
     } finally {
       setUploading(false);
     }
@@ -31,13 +31,13 @@ export default function ChainSvgUpload({ initialUrl = '' }: { initialUrl?: strin
     <div className="space-y-2">
       <input type="hidden" name="image_url" value={url} />
       <label className="block">
-        <span className="adm-label">Chain SVG (optional)</span>
+        <span className="adm-label">Chain image (optional)</span>
         <span className={`adm-btn adm-btn-ghost mt-1.5 inline-flex cursor-pointer ${uploading ? 'pointer-events-none opacity-60' : ''}`}>
           <UploadCloud className="h-4 w-4" />
-          {uploading ? 'Uploading…' : url ? 'Replace SVG' : 'Upload SVG'}
+          {uploading ? 'Removing background & converting…' : url ? 'Replace image' : 'Upload PNG/JPEG'}
           <input
             type="file"
-            accept=".svg,image/svg+xml"
+            accept=".png,.jpg,.jpeg,image/png,image/jpeg"
             disabled={uploading}
             className="sr-only"
             onChange={event => {
@@ -48,11 +48,11 @@ export default function ChainSvgUpload({ initialUrl = '' }: { initialUrl?: strin
           />
         </span>
       </label>
-      <p className="adm-dim text-xs">SVG only, max 2 MB. Leave empty to use the built-in chain design.</p>
+      <p className="adm-dim text-xs">PNG or JPEG, max 8 MB. Background removal/vectorization uses Cloudinary and may require the feature to be enabled on your account.</p>
       {url && (
         <div className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={url} alt="Uploaded chain SVG preview" className="h-12 w-16 rounded-lg border border-white/10 bg-[#fbf5ee] object-contain p-1" />
+          <img src={url} alt="Processed chain SVG preview" className="h-12 w-16 rounded-lg border border-white/10 bg-[#fbf5ee] object-contain p-1" />
           <button type="button" className="adm-btn adm-btn-ghost adm-btn-sm" onClick={() => setUrl('')}>
             Remove SVG
           </button>

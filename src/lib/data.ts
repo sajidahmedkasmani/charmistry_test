@@ -1,5 +1,10 @@
 import { pool } from './db';
 import type { Category, Product, Charm, Chain, HeroVideo } from './types';
+import { FAQS, TESTIMONIALS, type FAQ, type Testimonial } from './home-content';
+
+function isMissingTable(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ER_NO_SUCH_TABLE';
+}
 
 export async function getCategories(): Promise<Category[]> {
   const [rows] = await pool.query('SELECT * FROM categories ORDER BY id ASC');
@@ -100,5 +105,29 @@ export async function getSiteSettings(): Promise<Record<string, string>> {
     return out;
   } catch {
     return {};
+  }
+}
+
+export async function getTestimonials(onlyActive = true): Promise<Testimonial[]> {
+  try {
+    const [rows] = await pool.query(
+      `SELECT id, name, city, quote, item, sort_order, is_active FROM homepage_testimonials ${onlyActive ? 'WHERE is_active = 1' : ''} ORDER BY sort_order ASC, id ASC`
+    );
+    return rows as Testimonial[];
+  } catch (error) {
+    if (isMissingTable(error)) return onlyActive ? TESTIMONIALS : [];
+    throw error;
+  }
+}
+
+export async function getFaqs(onlyActive = true): Promise<FAQ[]> {
+  try {
+    const [rows] = await pool.query(
+      `SELECT id, question AS q, answer AS a, sort_order, is_active FROM homepage_faqs ${onlyActive ? 'WHERE is_active = 1' : ''} ORDER BY sort_order ASC, id ASC`
+    );
+    return rows as FAQ[];
+  } catch (error) {
+    if (isMissingTable(error)) return onlyActive ? FAQS : [];
+    throw error;
   }
 }

@@ -31,7 +31,7 @@ export default function LoginPage() {
       </div>
 
       <form onSubmit={submit} className="adm-glass adm-in relative w-full max-w-md p-7 sm:p-10">
-        <p className="font-editorial text-center text-[34px] leading-none text-[color:var(--a-gold)]">Charm &amp; Chain</p>
+        <p className="font-editorial text-center text-[34px] leading-none text-[color:var(--a-gold)]">Charmistry</p>
         <h1 className="font-editorial mt-5 text-center text-5xl leading-none">Welcome back</h1>
         <p className="adm-dim mt-3 text-center text-sm">Sign in to manage your atelier.</p>
 

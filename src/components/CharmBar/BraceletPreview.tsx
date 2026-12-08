@@ -1,6 +1,7 @@
 'use client';
 import { CharmSvg } from '@/lib/charms-svg';
 import { getSizeCatalog } from '@/lib/bracelet-config';
+import { isSavedChainArtworkUrl } from '@/lib/chain-artwork';
 import type { BraceletSizeCode, ChainDesignStyle, JewelryMode, PlacedCharmData } from '@/lib/types';
 
 export const BRACELET_CX = 200;
@@ -64,7 +65,7 @@ export function ChainLinksSvg({
   const mid = colorHex;
   const light = shadeHex(colorHex, 28);
 
-  const safeImageUrl = imageUrl && /^\/media\/svg-[\w.-]+\.svg$/i.test(imageUrl) ? imageUrl : null;
+  const safeImageUrl = isSavedChainArtworkUrl(imageUrl) ? imageUrl : null;
   if (safeImageUrl) {
     return (
       <image

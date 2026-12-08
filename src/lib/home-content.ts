@@ -1,4 +1,4 @@
-// Editable homepage copy. Replace the testimonials with real customer reviews before launch.
+// Fallback content shown until the homepage-content tables have been set up.
 export const TRUST_POINTS = [
   { icon: 'support', title: '24/7 support', text: 'Questions about an order or a size? We are here around the clock.' },
   { icon: 'delivery', title: 'Delivery in 2 days', text: 'Dispatched within 24 hours and at your door in about 2 days.' },
@@ -6,7 +6,25 @@ export const TRUST_POINTS = [
   { icon: 'quality', title: 'Tarnish-resistant', text: '18K gold plating made to keep its shine through daily wear.' },
 ] as const;
 
-export const TESTIMONIALS = [
+export type Testimonial = {
+  id?: number;
+  name: string;
+  city: string;
+  quote: string;
+  item: string;
+  sort_order?: number;
+  is_active?: number;
+};
+
+export type FAQ = {
+  id?: number;
+  q: string;
+  a: string;
+  sort_order?: number;
+  is_active?: number;
+};
+
+export const TESTIMONIALS: Testimonial[] = [
   {
     name: 'Areeba K.',
     city: 'Lahore',
@@ -27,7 +45,7 @@ export const TESTIMONIALS = [
   },
 ];
 
-export const FAQS = [
+export const FAQS: FAQ[] = [
   {
     q: 'Will the jewelry tarnish or turn my skin green?',
     a: 'Our pieces use tarnish-resistant 18K gold, rose gold and rhodium plating over stainless steel and brass. Keep them away from perfume and harsh chemicals and the shine lasts much longer.',

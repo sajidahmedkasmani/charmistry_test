@@ -37,6 +37,20 @@ RESEND_FROM_EMAIL=Charmistry Orders <orders@your-verified-domain.com>
 
 Without both variables, orders still complete normally and the confirmation page explains that email delivery is not configured.
 
+## Chain artwork uploads
+
+Admin chain artwork accepts PNG and JPEG files, uploads them to Cloudinary, and eagerly applies background removal followed by vectorization to SVG. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` on the server. Cloudinary's background-removal feature must be available for the account; processing errors are shown in the chain editor. Uploaded and transformed assets are stored and delivered by Cloudinary, not the app's public directory.
+
+## Homepage testimonials and FAQs
+
+Set up the database tables and seed the current homepage testimonials and FAQs once:
+
+```bash
+npm run setup:homepage-content
+```
+
+After setup, manage reviews and FAQs in **Admin → Homepage**. Each entry can be edited, reordered, hidden from the homepage, or deleted.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

@@ -1,7 +1,9 @@
 import Link from 'next/link';
-import { ArrowUp, ArrowDown, Eye, EyeOff, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Eye, EyeOff, Plus } from 'lucide-react';
 import { requireAuth } from '@/lib/auth';
 import { getHeroVideos, getSiteSettings } from '@/lib/data';
+import { pool } from '@/lib/db';
+import type { FAQ, Testimonial } from '@/lib/home-content';
 import {
   addHeroVideo,
   toggleHeroVideo,
@@ -9,17 +11,39 @@ import {
   deleteHeroVideo,
   saveCustomizeImage,
   removeCustomizeImage,
+  saveTestimonial,
+  deleteTestimonial,
+  saveFaq,
+  deleteFaq,
 } from '../actions';
 import MediaUploader from './MediaUploader';
 import ConfirmButton from './ConfirmButton';
 import { UPLOAD_RULES } from '@/lib/uploads';
-import { Chip, Glass, PageHeader } from '../ui';
+import { Chip, Empty, Field, Glass, PageHeader, Switch } from '../ui';
 
 export const dynamic = 'force-dynamic';
+
+function isMissingContentTable(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ER_NO_SUCH_TABLE';
+}
 
 export default async function HomepageAdmin() {
   await requireAuth('admin');
   const [videos, settings] = await Promise.all([getHeroVideos(false), getSiteSettings()]);
+  let testimonials: Testimonial[] = [];
+  let faqs: FAQ[] = [];
+  let contentTablesReady = true;
+  try {
+    const [testimonialRows, faqRows] = await Promise.all([
+      pool.query('SELECT id, name, city, quote, item, sort_order, is_active FROM homepage_testimonials ORDER BY sort_order ASC, id ASC'),
+      pool.query('SELECT id, question AS q, answer AS a, sort_order, is_active FROM homepage_faqs ORDER BY sort_order ASC, id ASC'),
+    ]);
+    testimonials = testimonialRows[0] as Testimonial[];
+    faqs = faqRows[0] as FAQ[];
+  } catch (error) {
+    if (isMissingContentTable(error)) contentTablesReady = false;
+    else throw error;
+  }
   const customizeImage = settings.customize_image;
   const videoMb = UPLOAD_RULES.video.maxBytes / 1024 / 1024;
   const imageMb = UPLOAD_RULES.image.maxBytes / 1024 / 1024;
@@ -28,7 +52,7 @@ export default async function HomepageAdmin() {
     <div className="space-y-5">
       <PageHeader
         title="Homepage"
-        note="Hero videos and the customize-section photo. Newsletter sign-ups live under Subscribers."
+        note="Manage hero videos, customer reviews, FAQs and the customize-section photo. Newsletter sign-ups live under Subscribers."
         action={
           <Link href="/admin/subscribers" className="adm-btn adm-btn-ghost adm-btn-sm">
             Subscribers
@@ -111,6 +135,128 @@ export default async function HomepageAdmin() {
           </form>
         </div>
       </Glass>
+
+      {!contentTablesReady ? (
+        <p className="adm-soft px-4 py-3 text-sm">
+          Testimonials and FAQs need their database tables first. Run <code className="adm-col">npm run setup:homepage-content</code>, then refresh this page.
+        </p>
+      ) : (
+        <>
+          <Glass className="space-y-5 p-5 sm:p-7" delay={0.12}>
+            <div>
+              <h2 className="font-editorial text-3xl leading-none">Customer testimonials</h2>
+              <p className="adm-dim mt-2.5 text-sm">Add, edit or hide reviews displayed on the homepage. Lower display-order numbers appear first.</p>
+            </div>
+            <details className="adm-soft overflow-hidden">
+              <summary className="flex items-center gap-3 p-4">
+                <Plus className="h-5 w-5 text-[color:var(--a-gold)]" />
+                <span className="font-semibold">Add testimonial</span>
+              </summary>
+              <form action={saveTestimonial} className="grid gap-4 border-t border-white/10 p-4 sm:grid-cols-2">
+                <Field label="Customer name" name="name" required placeholder="Areeba K." />
+                <Field label="City" name="city" required placeholder="Lahore" />
+                <label className="block sm:col-span-2">
+                  <span className="adm-label">Review</span>
+                  <textarea name="quote" rows={3} required maxLength={2000} className="adm-input" />
+                </label>
+                <Field label="Purchased item" name="item" required placeholder="Custom bracelet, size M" />
+                <Field label="Display order" name="sort_order" type="number" defaultValue={testimonials.length + 1} hint="Lower numbers appear first." />
+                <div className="flex items-end"><Switch name="is_active" label="Show on homepage" defaultChecked /></div>
+                <div className="sm:col-span-2"><button className="adm-btn adm-btn-primary">Add testimonial</button></div>
+              </form>
+            </details>
+            {testimonials.length === 0 ? <Empty>No testimonials yet.</Empty> : (
+              <ul className="space-y-3">
+                {testimonials.map(testimonial => (
+                  <li key={testimonial.id} className="adm-soft overflow-hidden">
+                    <form action={saveTestimonial} className="grid gap-4 p-4 sm:grid-cols-2">
+                      <input type="hidden" name="id" value={testimonial.id} />
+                      <Field label="Customer name" name="name" defaultValue={testimonial.name} required />
+                      <Field label="City" name="city" defaultValue={testimonial.city} required />
+                      <label className="block sm:col-span-2">
+                        <span className="adm-label">Review</span>
+                        <textarea name="quote" rows={3} required maxLength={2000} defaultValue={testimonial.quote} className="adm-input" />
+                      </label>
+                      <Field label="Purchased item" name="item" defaultValue={testimonial.item} required />
+                      <Field label="Display order" name="sort_order" type="number" defaultValue={testimonial.sort_order ?? 0} />
+                      <div className="flex items-end"><Switch name="is_active" label="Show on homepage" defaultChecked={!!testimonial.is_active} /></div>
+                      <div className="flex items-center gap-2 sm:col-span-2">
+                        <button className="adm-btn adm-btn-primary">Save testimonial</button>
+                        <ConfirmButton
+                          action={deleteTestimonial}
+                          label="Delete"
+                          message={`Delete the testimonial from ${testimonial.name}?`}
+                          className="adm-btn adm-btn-danger adm-btn-sm"
+                        />
+                      </div>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Glass>
+
+          <Glass className="space-y-5 p-5 sm:p-7" delay={0.16}>
+            <div>
+              <h2 className="font-editorial text-3xl leading-none">Frequently asked questions</h2>
+              <p className="adm-dim mt-2.5 text-sm">Manage the questions and answers shown in the homepage FAQ section.</p>
+            </div>
+            <details className="adm-soft overflow-hidden">
+              <summary className="flex items-center gap-3 p-4">
+                <Plus className="h-5 w-5 text-[color:var(--a-gold)]" />
+                <span className="font-semibold">Add FAQ</span>
+              </summary>
+              <form action={saveFaq} className="grid gap-4 border-t border-white/10 p-4">
+                <label className="block">
+                  <span className="adm-label">Question</span>
+                  <input name="question" required maxLength={500} className="adm-input" />
+                </label>
+                <label className="block">
+                  <span className="adm-label">Answer</span>
+                  <textarea name="answer" rows={3} required maxLength={4000} className="adm-input" />
+                </label>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Display order" name="sort_order" type="number" defaultValue={faqs.length + 1} hint="Lower numbers appear first." />
+                  <div className="flex items-end"><Switch name="is_active" label="Show on homepage" defaultChecked /></div>
+                </div>
+                <div><button className="adm-btn adm-btn-primary">Add FAQ</button></div>
+              </form>
+            </details>
+            {faqs.length === 0 ? <Empty>No FAQs yet.</Empty> : (
+              <ul className="space-y-3">
+                {faqs.map(faq => (
+                  <li key={faq.id} className="adm-soft overflow-hidden">
+                    <form action={saveFaq} className="grid gap-4 p-4">
+                      <input type="hidden" name="id" value={faq.id} />
+                      <label className="block">
+                        <span className="adm-label">Question</span>
+                        <input name="question" required maxLength={500} defaultValue={faq.q} className="adm-input" />
+                      </label>
+                      <label className="block">
+                        <span className="adm-label">Answer</span>
+                        <textarea name="answer" rows={3} required maxLength={4000} defaultValue={faq.a} className="adm-input" />
+                      </label>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label="Display order" name="sort_order" type="number" defaultValue={faq.sort_order ?? 0} />
+                        <div className="flex items-end"><Switch name="is_active" label="Show on homepage" defaultChecked={!!faq.is_active} /></div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button className="adm-btn adm-btn-primary">Save FAQ</button>
+                        <ConfirmButton
+                          action={deleteFaq}
+                          label="Delete"
+                          message="Delete this FAQ?"
+                          className="adm-btn adm-btn-danger adm-btn-sm"
+                        />
+                      </div>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Glass>
+        </>
+      )}
 
       {/* ---------------- Customize image ---------------- */}
       <Glass className="space-y-6 p-5 sm:p-7" delay={0.08}>
