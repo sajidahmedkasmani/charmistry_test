@@ -2,14 +2,14 @@
    They live in the components layer so Tailwind utility classes can still override them. */
 @layer components {
 .adm {
-  --a-bg: #0d0509;
-  --a-text: #f6eef0;
-  --a-dim: #ab9ba2;
-  --a-gold: #e7c98f;
-  --a-peach: var(--a-gold);
-  --a-gold-ink: #2a1a06;
-  --a-rose: #ff9aa8;
-  --a-line: rgba(255, 255, 255, 0.11);
+  --a-bg: #103942;
+  --a-text: #fff8ef;
+  --a-dim: #d0c0b2;
+  --a-gold: #ffd4a4;
+  --a-peach: #c7a47c;
+  --a-gold-ink: #103942;
+  --a-rose: #c7a47c;
+  --a-line: rgba(255, 212, 164, 0.16);
   min-height: 100svh;
   position: relative;
   isolation: isolate;
@@ -20,7 +20,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Aurora backdrop in the storefront's wine + gold */
+/* Aurora backdrop in the storefront's teal + peach palette */
 .adm::before {
   content: '';
   position: fixed;
@@ -28,10 +28,10 @@
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(45% 42% at 12% 18%, rgba(140, 28, 58, 0.62), transparent 70%),
-    radial-gradient(38% 40% at 88% 12%, rgba(194, 138, 44, 0.28), transparent 70%),
-    radial-gradient(45% 42% at 75% 92%, rgba(90, 24, 66, 0.55), transparent 70%),
-    radial-gradient(34% 34% at 8% 88%, rgba(217, 87, 122, 0.2), transparent 70%);
+    radial-gradient(45% 42% at 12% 18%, rgba(25, 78, 88, 0.72), transparent 70%),
+    radial-gradient(38% 40% at 88% 12%, rgba(255, 212, 164, 0.2), transparent 70%),
+    radial-gradient(45% 42% at 75% 92%, rgba(10, 41, 48, 0.7), transparent 70%),
+    radial-gradient(34% 34% at 8% 88%, rgba(199, 164, 124, 0.18), transparent 70%);
   filter: blur(28px);
   animation: adm-aurora 28s ease-in-out infinite alternate;
 }
@@ -87,7 +87,7 @@
   display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .5rem .25rem; border-radius: 16px;
   font-size: 11px; font-weight: 600; color: var(--a-dim); transition: color .2s ease, background-color .2s ease; min-height: 52px; justify-content: center;
 }
-.adm .adm-tab[aria-current='page'] { color: var(--a-gold); background: rgba(231, 201, 143, 0.12); }
+.adm .adm-tab[aria-current='page'] { color: var(--a-gold); background: rgba(255, 212, 164, 0.12); }
 .adm .adm-drawer-bg { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); animation: adm-fade .25s ease both; }
 .adm .adm-drawer {
   position: fixed; inset: 0 auto 0 0; z-index: 61; width: min(20rem, 86vw); display: flex; flex-direction: column;
@@ -115,7 +115,7 @@
 .adm textarea.adm-input { min-height: 96px; resize: vertical; }
 .adm .adm-input::placeholder { color: rgba(255, 255, 255, 0.32); }
 .adm .adm-input:hover { border-color: rgba(255, 255, 255, 0.24); }
-.adm .adm-input:focus { outline: none; border-color: var(--a-gold); box-shadow: 0 0 0 4px rgba(231, 201, 143, 0.15); background: rgba(0, 0, 0, 0.4); }
+.adm .adm-input:focus { outline: none; border-color: var(--a-gold); box-shadow: 0 0 0 4px rgba(255, 212, 164, 0.15); background: rgba(0, 0, 0, 0.4); }
 .adm select.adm-input option { background: #1a0b11; color: #fff; }
 .adm input[type='color'].adm-input { padding: .3rem; width: 4.5rem; cursor: pointer; }
 .adm .adm-col { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 11px; color: var(--a-dim); background: rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 1px 6px; }
@@ -139,8 +139,8 @@
 .adm .adm-btn:active { transform: scale(.97); }
 .adm .adm-btn:disabled { opacity: .5; pointer-events: none; }
 .adm .adm-btn-sm { min-height: 40px; padding: .45rem 1rem; font-size: 13px; }
-.adm .adm-btn-primary { background: linear-gradient(135deg, #f1d9a4, #e7c98f 50%, #d4a94f); color: var(--a-gold-ink); }
-.adm .adm-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 30px -8px rgba(231, 201, 143, 0.55); }
+.adm .adm-btn-primary { background: linear-gradient(135deg, #ffe6ca, #ffd4a4 50%, #c7a47c); color: var(--a-gold-ink); }
+.adm .adm-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 30px -8px rgba(255, 212, 164, 0.55); }
 .adm .adm-btn-ghost { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.15); color: var(--a-text); }
 .adm .adm-btn-ghost:hover { background: rgba(255, 255, 255, 0.13); }
 .adm .adm-btn-danger { color: var(--a-rose); padding: .5rem 1.1rem; }
@@ -154,9 +154,9 @@
 .adm .adm-nav { display: flex; align-items: center; justify-content: space-between; gap: .75rem; white-space: nowrap; padding: .75rem 1rem; border-radius: 16px; font-weight: 500; font-size: 15px; color: var(--a-dim); transition: background-color .2s ease, color .2s ease, transform .2s ease; }
 .adm .adm-nav:hover { background: rgba(255, 255, 255, 0.07); color: #fff; transform: translateX(2px); }
 .adm .adm-nav[aria-current='page'] { background: rgba(255, 255, 255, 0.13); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15); }
-.adm .adm-nav[aria-current='page'] .adm-dot { background: var(--a-gold); box-shadow: 0 0 12px rgba(231, 201, 143, .8); }
+.adm .adm-nav[aria-current='page'] .adm-dot { background: var(--a-gold); box-shadow: 0 0 12px rgba(255, 212, 164, .8); }
 .adm .adm-dot { width: 6px; height: 6px; border-radius: 99px; background: transparent; }
-.adm .adm-count { font-family: ui-monospace, Menlo, monospace; font-size: 11px; padding: 1px 7px; border-radius: 99px; background: rgba(231, 201, 143, 0.18); color: var(--a-gold); }
+.adm .adm-count { font-family: ui-monospace, Menlo, monospace; font-size: 11px; padding: 1px 7px; border-radius: 99px; background: rgba(255, 212, 164, 0.18); color: var(--a-gold); }
 
 /* ---------- Chips ---------- */
 .adm .adm-chip { --tc: #b8aab0; display: inline-flex; align-items: center; gap: .35rem; padding: .18rem .65rem; border-radius: 99px; font-size: 11px; font-weight: 700; text-transform: capitalize; line-height: 1.5; white-space: nowrap;
@@ -166,8 +166,8 @@
 .adm .adm-chip[data-tone='violet'] { --tc: #a98bf5; }
 .adm .adm-chip[data-tone='indigo'] { --tc: #7f8cf5; }
 .adm .adm-chip[data-tone='emerald'] { --tc: #4fd1a1; }
-.adm .adm-chip[data-tone='rose'] { --tc: #ff8a9b; }
-.adm .adm-chip[data-tone='gold'] { --tc: #e7c98f; }
+.adm .adm-chip[data-tone='rose'] { --tc: #c7a47c; }
+.adm .adm-chip[data-tone='gold'] { --tc: #ffd4a4; }
 
 /* filter pills */
 .adm .adm-pill { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: .4rem 1rem; border-radius: 99px; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--a-dim); background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); transition: all .2s ease; }

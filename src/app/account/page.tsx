@@ -66,7 +66,7 @@ export default function AccountPage() {
   }
 
   return (
-    <main className="min-h-[65vh] bg-[#faf7f2] px-4 py-12 sm:px-6">
+    <main className="min-h-[65vh] bg-[#fbf8f3] px-4 py-12 sm:px-6">
       <section className="mx-auto max-w-lg rounded-3xl border border-[#e7d8c9] bg-white p-6 shadow-sm sm:p-9">
         <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#9b6c2c]">Your Charmistry account</p>
         {loading ? (
@@ -78,7 +78,7 @@ export default function AccountPage() {
             <p className="mt-5 text-sm text-[#6f575c]">You can also place orders as a guest at checkout.</p>
             {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/products" className="rounded-full bg-[#6d172b] px-5 py-3 text-sm font-bold text-white">Continue shopping</Link>
+              <Link href="/products" className="rounded-full bg-[#103942] px-5 py-3 text-sm font-bold text-white">Continue shopping</Link>
               <button type="button" disabled={busy} onClick={logout} className="rounded-full border border-[#d6c2ae] px-5 py-3 text-sm font-bold disabled:opacity-50">
                 {busy ? 'Signing out…' : 'Sign out'}
               </button>
@@ -109,12 +109,12 @@ export default function AccountPage() {
                 {mode === 'register' && <span className="mt-1 block font-normal text-[#6f575c]">At least 8 characters.</span>}
               </label>
               {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-              <button disabled={busy} className="w-full rounded-full bg-[#6d172b] py-4 text-sm font-bold text-white disabled:opacity-50">
+              <button disabled={busy} className="w-full rounded-full bg-[#103942] py-4 text-sm font-bold text-white disabled:opacity-50">
                 {busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
               </button>
             </form>
             <p className="mt-5 text-center text-sm text-[#6f575c]">
-              Prefer guest checkout? <Link href="/checkout" className="font-bold text-[#6d172b] hover:underline">Continue as guest</Link>
+              Prefer guest checkout? <Link href="/checkout" className="font-bold text-[#103942] hover:underline">Continue as guest</Link>
             </p>
           </>
         )}

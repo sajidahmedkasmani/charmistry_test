@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Mail, Phone, MessageCircle, ArrowUp } from 'lucide-react';
 import { getFooterData } from '@/lib/footer-data';
 
@@ -37,9 +38,7 @@ export default async function StoreFooter() {
       <div className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
         <div className="grid gap-12 pb-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           <div>
-            <p className="font-serif text-4xl font-semibold leading-tight">
-              {cfg.brandName.split(' ')[0]}
-            </p>
+            <Image src="/charmistry-logo.png" alt={cfg.brandName} width={750} height={750} className="h-16 w-40 rounded-sm object-cover object-[center_35%]" />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">
               {cfg.tagline ? `${cfg.tagline} ` : ''}
               {cfg.description}

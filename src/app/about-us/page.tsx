@@ -7,7 +7,7 @@ import { Check, Headphones, Truck, Banknote, Plus, Star, ArrowRight, ArrowUpRigh
 export default async function AboutUs() {
 
   return (
-    <div className="bg-[#faf7f2] min-h-screen">
+    <div className="bg-[#fbf8f3] min-h-screen">
       <section className="on-dark relative overflow-hidden py-20 text-black sm:py-28">
         <div aria-hidden="true" className="absolute -left-40 top-0 h-[30rem] w-[30rem] rounded-full bg-wine/25 blur-3xl" />
         <div aria-hidden="true" className="absolute -bottom-40 -right-20 h-[26rem] w-[26rem] rounded-full bg-gilt/15 blur-3xl" />

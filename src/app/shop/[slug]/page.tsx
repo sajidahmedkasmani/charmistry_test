@@ -16,11 +16,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const related = await getRelatedProducts(product.category_id, product.id);
 
   return (
-    <div className="bg-[#faf7f2] min-h-screen pb-20">
+    <div className="bg-[#fbf8f3] min-h-screen pb-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8">
         <Link
           href="/products"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6f575c] hover:text-[#6d172b] transition"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6f575c] hover:text-[#103942] transition"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Shop
         </Link>
@@ -39,11 +39,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   {product.category_name}
                 </span>
               )}
-              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#231115] mt-1">
+              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#103942] mt-1">
                 {product.name}
               </h1>
               <div className="mt-3 flex items-baseline gap-3">
-                <span className="text-2xl font-extrabold text-[#6d172b]">
+                <span className="text-2xl font-extrabold text-[#103942]">
                   {formatPKR(product.price)}
                 </span>
                 {product.compare_price && Number(product.compare_price) > Number(product.price) && (
@@ -63,13 +63,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 <span className="block text-[10px] font-bold uppercase tracking-wider text-[#9b6c2c]">
                   Material
                 </span>
-                <span className="font-semibold text-[#231115]">{product.material || 'Premium Alloy'}</span>
+                <span className="font-semibold text-[#103942]">{product.material || 'Premium Alloy'}</span>
               </div>
               <div>
                 <span className="block text-[10px] font-bold uppercase tracking-wider text-[#9b6c2c]">
                   Finish / Plating
                 </span>
-                <span className="font-semibold text-[#231115]">{product.plating || 'Tarnish-Resistant'}</span>
+                <span className="font-semibold text-[#103942]">{product.plating || 'Tarnish-Resistant'}</span>
               </div>
             </div>
 
@@ -84,7 +84,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               </p>
               <p className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-[#9b6c2c]" /> Want something 100% yours?{' '}
-                <Link href="/charm-bar" className="font-bold text-[#6d172b] underline">
+                <Link href="/charm-bar" className="font-bold text-[#103942] underline">
                   Try the Charm Bar
                 </Link>
               </p>
@@ -94,7 +94,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
         {related.length > 0 && (
           <section className="mt-16">
-            <h2 className="font-serif text-2xl font-bold text-[#231115] mb-5">You Might Also Love</h2>
+            <h2 className="font-serif text-2xl font-bold text-[#103942] mb-5">You Might Also Love</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {related.map(r => (
                 <Link
@@ -105,10 +105,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   <div className="aspect-square rounded-2xl overflow-hidden">
                     <ProductVisual product={r} />
                   </div>
-                  <h3 className="font-serif text-base font-bold text-[#231115] mt-2.5 group-hover:text-[#6d172b] line-clamp-1">
+                  <h3 className="font-serif text-base font-bold text-[#103942] mt-2.5 group-hover:text-[#103942] line-clamp-1">
                     {r.name}
                   </h3>
-                  <p className="text-xs font-bold text-[#6d172b] mt-0.5">{formatPKR(r.price)}</p>
+                  <p className="text-xs font-bold text-[#103942] mt-0.5">{formatPKR(r.price)}</p>
                 </Link>
               ))}
             </div>

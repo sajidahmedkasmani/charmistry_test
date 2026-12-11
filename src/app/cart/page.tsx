@@ -45,16 +45,16 @@ export default function CartPage() {
   const total = cart.reduce((s, c) => s + Number(c.total) * (c.quantity ?? 1), 0);
 
   return (
-    <div className="bg-[#faf7f2] min-h-screen py-10 pb-20">
+    <div className="bg-[#fbf8f3] min-h-screen py-10 pb-20">
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
           <div>
             <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#9b6c2c]">
               Charm &amp; Chain
             </span>
-            <h1 className="font-serif text-4xl font-bold text-[#231115] mt-1">Your Shopping Bag</h1>
+            <h1 className="font-serif text-4xl font-bold text-[#103942] mt-1">Your Shopping Bag</h1>
           </div>
-          <Link href="/charm-bar" className="text-xs font-bold text-[#6d172b] hover:underline">
+          <Link href="/charm-bar" className="text-xs font-bold text-[#103942] hover:underline">
             + Design Another Bracelet
           </Link>
         </div>
@@ -65,23 +65,23 @@ export default function CartPage() {
           </div>
         ) : cart.length === 0 ? (
           <div className="rounded-3xl border border-[#e7d8c9] bg-white p-12 text-center space-y-4">
-            <div className="w-14 h-14 mx-auto rounded-full bg-[#faf2e8] text-[#6d172b] grid place-items-center">
+            <div className="w-14 h-14 mx-auto rounded-full bg-[#faf2e8] text-[#103942] grid place-items-center">
               <ShoppingBag className="w-6 h-6" />
             </div>
-            <h2 className="font-serif text-2xl font-bold text-[#231115]">Your bag is empty</h2>
+            <h2 className="font-serif text-2xl font-bold text-[#103942]">Your bag is empty</h2>
             <p className="text-sm text-[#6f575c] max-w-md mx-auto">
               Start by crafting a custom bracelet in the Charm Bar or exploring our ready-to-wear jewelry.
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <Link
                 href="/charm-bar"
-                className="inline-flex items-center gap-2 rounded-full bg-[#6d172b] px-6 py-3 text-xs font-bold text-white hover:bg-[#521020] transition"
+                className="inline-flex items-center gap-2 rounded-full bg-[#103942] px-6 py-3 text-xs font-bold text-white hover:bg-[#0a2930] transition"
               >
                 <Sparkles className="w-4 h-4 text-[#f7dca1]" /> Build a Bracelet
               </Link>
               <Link
                 href="/products"
-                className="inline-flex items-center gap-2 rounded-full border border-[#d6c2ae] bg-white px-6 py-3 text-xs font-bold text-[#231115] hover:border-[#6d172b] transition"
+                className="inline-flex items-center gap-2 rounded-full border border-[#d6c2ae] bg-white px-6 py-3 text-xs font-bold text-[#103942] hover:border-[#103942] transition"
               >
                 Shop Jewelry
               </Link>
@@ -110,19 +110,19 @@ export default function CartPage() {
                       <div className="space-y-2.5">
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#6d172b]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#6d172b]">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#103942]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#103942]">
                               {c.type === 'custom_necklace' ? 'Custom Necklace' : 'Custom Bracelet'}
                             </span>
-                            <h2 className="font-serif text-xl font-bold text-[#231115] mt-1">
+                            <h2 className="font-serif text-xl font-bold text-[#103942] mt-1">
                               {c.chainName || c.name}
                             </h2>
                             <p className="text-xs text-[#6f575c]">
-                              Finish: <strong className="text-[#231115]">{c.chainColor || 'Standard'}</strong> · Design:{' '}
-                              <strong className="text-[#231115] capitalize">{c.chainDesign || 'cable'}</strong> · Size:{' '}
-                              <strong className="text-[#231115]">{c.sizeLabel || c.size || 'M'}</strong>
+                              Finish: <strong className="text-[#103942]">{c.chainColor || 'Standard'}</strong> · Design:{' '}
+                              <strong className="text-[#103942] capitalize">{c.chainDesign || 'cable'}</strong> · Size:{' '}
+                              <strong className="text-[#103942]">{c.sizeLabel || c.size || 'M'}</strong>
                             </p>
                           </div>
-                          <span className="font-bold text-base text-[#6d172b] shrink-0">
+                          <span className="font-bold text-base text-[#103942] shrink-0">
                             {formatPKR(c.total)}
                           </span>
                         </div>
@@ -162,7 +162,7 @@ export default function CartPage() {
                   ) : (
                     <div className="flex items-center justify-between gap-4">
                       <div>
-                        <h2 className="font-serif text-xl font-bold text-[#231115]">{c.name}</h2>
+                        <h2 className="font-serif text-xl font-bold text-[#103942]">{c.name}</h2>
                         {(c.material || c.plating) && (
                           <p className="text-xs text-[#6f575c] mt-0.5">
                             {[c.material, c.plating].filter(Boolean).join(' · ')}
@@ -172,7 +172,7 @@ export default function CartPage() {
                           <button
                             type="button"
                             onClick={() => updateQty(c.id, (c.quantity ?? 1) - 1)}
-                            className="p-1.5 text-[#231115] hover:text-[#6d172b]"
+                            className="p-1.5 text-[#103942] hover:text-[#103942]"
                             aria-label="Decrease"
                           >
                             <Minus className="w-3 h-3" />
@@ -181,7 +181,7 @@ export default function CartPage() {
                           <button
                             type="button"
                             onClick={() => updateQty(c.id, (c.quantity ?? 1) + 1)}
-                            className="p-1.5 text-[#231115] hover:text-[#6d172b]"
+                            className="p-1.5 text-[#103942] hover:text-[#103942]"
                             aria-label="Increase"
                           >
                             <Plus className="w-3 h-3" />
@@ -189,7 +189,7 @@ export default function CartPage() {
                         </div>
                       </div>
                       <div className="text-right space-y-2">
-                        <div className="font-bold text-base text-[#6d172b]">
+                        <div className="font-bold text-base text-[#103942]">
                           {formatPKR(Number(c.total) * (c.quantity ?? 1))}
                         </div>
                         <button
@@ -207,7 +207,7 @@ export default function CartPage() {
             </div>
 
             {/* Summary */}
-            <aside className="rounded-3xl bg-[#231115] text-white p-6 shadow-xl space-y-4">
+            <aside className="rounded-3xl bg-[#103942] text-white p-6 shadow-xl space-y-4">
               <h2 className="font-serif text-2xl font-bold">Order Summary</h2>
               <div className="space-y-2 text-sm border-y border-white/15 py-4">
                 <div className="flex justify-between text-white/80">
@@ -230,7 +230,7 @@ export default function CartPage() {
               <button
                 type="button"
                 onClick={() => router.push('/checkout')}
-                className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#e5c27b] via-[#f2d699] to-[#d4af37] text-[#231115] font-bold text-sm inline-flex items-center justify-center gap-2 hover:brightness-105 transition"
+                className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#e5c27b] via-[#f2d699] to-[#d4af37] text-[#103942] font-bold text-sm inline-flex items-center justify-center gap-2 hover:brightness-105 transition"
               >
                 Proceed to Checkout <ArrowRight className="w-4 h-4" />
               </button>

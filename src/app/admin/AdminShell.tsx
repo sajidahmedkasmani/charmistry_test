@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, ShoppingBag, Gem, Link2, Sparkles, LayoutTemplate, Mail, Users, ExternalLink, LogOut, Menu, X, MoreHorizontal,
@@ -55,9 +56,7 @@ export default function AdminShell({
   const Sidebar = (
     <>
       <div className="px-2">
-        <p className="font-editorial text-[30px] leading-none text-[color:var(--a-gold)]">
-          {SITE.name}
-          </p>
+        <Image src="/charmistry-logo.png" alt={SITE.name} width={750} height={750} className="h-12 w-40 rounded-sm object-cover object-[center_35%]" />
         <p className="adm-dim mt-1 text-xs">Atelier admin</p>
       </div>
 

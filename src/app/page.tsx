@@ -293,19 +293,24 @@ export default async function HomePage() {
       </section>
 
       {/* Testimonials */}
-      {testimonials.length > 0 && <section className="bg-blush py-20 sm:py-28">
+      {testimonials.length > 0 && <section className="bg-[#f3e8dc] py-20 sm:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <SectionHeading index="04 — Reviews" title="What customers say" />
-          <ul className="grid gap-12 md:grid-cols-3 md:gap-0">
+          <SectionHeading index="04 — Reviews" title="Loved, worn, and shared." text="A few kind words from the people who wear Charmistry every day." />
+          <ul className="grid gap-5 md:grid-cols-3">
             {testimonials.map((t, i) => (
-              <Reveal key={t.id ?? `${t.name}-${i}`} delay={i * 0.1} className={`md:px-9 ${i === 0 ? 'md:pl-0' : 'md:border-l md:border-ink/15'} ${i === testimonials.length - 1 ? 'md:pr-0' : ''}`}>
-                <span aria-hidden="true" className="font-serif text-6xl leading-none text-wine/25">&ldquo;</span>
-                <div className="flex gap-0.5 text-brass" aria-label="5 out of 5 stars">
+              <Reveal key={t.id ?? `${t.name}-${i}`} delay={i * 0.1} className="flex h-full flex-col rounded-[28px] border border-[#c7a47c]/35 bg-[#fbf8f3] p-7 shadow-[0_18px_45px_-34px_rgba(16,57,66,.45)] sm:p-8">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="font-serif text-sm italic text-[#9b7756]">A customer note</span>
+                  <span aria-hidden="true" className="font-serif text-5xl leading-none text-[#c7a47c]/65">&ldquo;</span>
+                </div>
+                <div className="flex gap-1 text-[#9b7756]" aria-label="5 out of 5 stars">
                   {Array.from({ length: 5 }).map((_, k) => <Star key={k} className="h-4 w-4 fill-current" />)}
                 </div>
-                <blockquote className="mt-4 font-serif text-[22px] leading-snug text-ink">{t.quote}</blockquote>
-                <p className="mt-6 text-sm font-bold text-ink">{t.name}, {t.city}</p>
-                <p className="text-xs text-ink/50">{t.item}</p>
+                <blockquote className="mt-5 flex-1 font-serif text-[22px] leading-snug text-ink">{t.quote}</blockquote>
+                <div className="mt-7 flex items-center gap-3 border-t border-[#c7a47c]/30 pt-5">
+                  <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#103942] font-serif text-lg text-[#ffd4a4]">{t.name?.charAt(0)?.toUpperCase() ?? 'C'}</span>
+                  <div className="min-w-0"><p className="truncate text-sm font-bold text-ink">{t.name}{t.city ? ` · ${t.city}` : ''}</p><p className="truncate text-xs text-ink/55">{t.item}</p></div>
+                </div>
               </Reveal>
             ))}
           </ul>

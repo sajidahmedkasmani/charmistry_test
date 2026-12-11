@@ -349,7 +349,7 @@ export default function CharmBar({
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9b6c2c]">
                 Step 03 · Curate
               </span>
-              <h2 className="font-serif text-2xl font-semibold text-[#231115]">Pick Your Charms</h2>
+              <h2 className="font-serif text-2xl font-semibold text-[#103942]">Pick Your Charms</h2>
             </div>
             <span className="rounded-full bg-[#faf3eb] px-3 py-1 text-xs font-bold text-[#6d2134] border border-[#ebd8c5]">
               {placed.length}/{MAX_CHARMS}
@@ -387,7 +387,7 @@ export default function CharmBar({
                     {formatPKR(c.price)}
                   </span>
                   {count > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-[#6d172b] text-white text-[10px] font-bold leading-5 text-center shadow">
+                    <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-[#103942] text-white text-[10px] font-bold leading-5 text-center shadow">
                       {count}
                     </span>
                   )}
@@ -405,13 +405,13 @@ export default function CharmBar({
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#9b6c2c]">
                 <Sparkles className="w-3.5 h-3.5" /> Interactive Charm Studio
               </span>
-              <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#231115]">
+              <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#103942]">
                 {selectedChain?.name}
               </h2>
               <p className="text-xs text-[#6f575c]">
-                Finish: <strong className="text-[#231115]">{selectedChain?.color_name}</strong> · Design:{' '}
-                <strong className="text-[#231115] capitalize">{selectedChain?.design_style}</strong> · Size:{' '}
-                <strong className="text-[#231115]">{size} ({sizeInfo.cm})</strong>
+                Finish: <strong className="text-[#103942]">{selectedChain?.color_name}</strong> · Design:{' '}
+                <strong className="text-[#103942] capitalize">{selectedChain?.design_style}</strong> · Size:{' '}
+                <strong className="text-[#103942]">{size} ({sizeInfo.cm})</strong>
               </p>
             </div>
 
@@ -419,14 +419,14 @@ export default function CharmBar({
               <button
                 type="button"
                 onClick={() => applyPreset(['cherry', 'bow', 'pearl', 'heart'], 'Coquette')}
-                className="inline-flex items-center gap-1 rounded-full border border-[#ead9c8] bg-[#fdf8f2] px-3 py-1.5 text-[11px] font-semibold text-[#6d172b] hover:bg-[#f6e8db] transition"
+                className="inline-flex items-center gap-1 rounded-full border border-[#ead9c8] bg-[#fdf8f2] px-3 py-1.5 text-[11px] font-semibold text-[#103942] hover:bg-[#f6e8db] transition"
               >
                 <Wand2 className="w-3 h-3" /> Coquette
               </button>
               <button
                 type="button"
                 onClick={() => applyPreset(['moon', 'star', 'fly', 'pearl', 'lock'], 'Celestial')}
-                className="inline-flex items-center gap-1 rounded-full border border-[#ead9c8] bg-[#fdf8f2] px-3 py-1.5 text-[11px] font-semibold text-[#6d172b] hover:bg-[#f6e8db] transition"
+                className="inline-flex items-center gap-1 rounded-full border border-[#ead9c8] bg-[#fdf8f2] px-3 py-1.5 text-[11px] font-semibold text-[#103942] hover:bg-[#f6e8db] transition"
               >
                 <Wand2 className="w-3 h-3" /> Celestial
               </button>
@@ -514,7 +514,7 @@ export default function CharmBar({
               </span>
             </div>
             <div className="absolute top-3 right-3 pointer-events-none">
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#231115]/90 text-white px-3 py-1 text-[11px] font-bold tracking-wider shadow-sm">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#103942]/90 text-white px-3 py-1 text-[11px] font-bold tracking-wider shadow-sm">
                 SIZE {size} · {sizeInfo.cm}
               </span>
             </div>
@@ -559,7 +559,7 @@ export default function CharmBar({
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9b6c2c]">
                 Step 01 · Base Chain
               </span>
-              <h3 className="font-serif text-xl font-semibold text-[#231115]">Chain Color &amp; Design</h3>
+              <h3 className="font-serif text-xl font-semibold text-[#103942]">Chain Color &amp; Design</h3>
             </div>
 
             {/* Dynamic Color / Finish Filter Pills */}
@@ -573,7 +573,7 @@ export default function CharmBar({
                   onClick={() => setColorFilter('ALL')}
                   className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
                     colorFilter === 'ALL'
-                      ? 'bg-[#231115] text-white border-[#231115]'
+                      ? 'bg-[#103942] text-white border-[#103942]'
                       : 'bg-[#faf6f1] text-[#3d2329] border-[#e6d6c6] hover:border-[#b58b4c]'
                   }`}
                 >
@@ -590,7 +590,7 @@ export default function CharmBar({
                     }}
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
                       colorFilter === col.name
-                        ? 'bg-[#6d172b] text-white border-[#6d172b]'
+                        ? 'bg-[#103942] text-white border-[#103942]'
                         : 'bg-[#faf6f1] text-[#3d2329] border-[#e6d6c6] hover:border-[#b58b4c]'
                     }`}
                   >
@@ -616,7 +616,7 @@ export default function CharmBar({
                     onClick={() => setChainId(c.id)}
                     className={`w-full flex items-center gap-3 rounded-2xl border p-2.5 text-left transition ${
                       active
-                        ? 'border-[#6d172b] bg-[#fdf6f7] ring-2 ring-[#6d172b]/15'
+                        ? 'border-[#103942] bg-[#fdf6f7] ring-2 ring-[#103942]/15'
                         : 'border-[#eee1d4] bg-[#fffcf9] hover:border-[#caa36a]'
                     }`}
                   >
@@ -627,8 +627,8 @@ export default function CharmBar({
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-1">
-                        <span className="font-semibold text-xs text-[#231115] truncate">{c.name}</span>
-                        {active && <Check className="w-3.5 h-3.5 text-[#6d172b] shrink-0" />}
+                        <span className="font-semibold text-xs text-[#103942] truncate">{c.name}</span>
+                        {active && <Check className="w-3.5 h-3.5 text-[#103942] shrink-0" />}
                       </div>
                       <div className="flex items-center gap-1.5 mt-0.5">
                         <span
@@ -641,7 +641,7 @@ export default function CharmBar({
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="text-xs font-bold text-[#6d172b]">{formatPKR(cPrice)}</span>
+                      <span className="text-xs font-bold text-[#103942]">{formatPKR(cPrice)}</span>
                     </div>
                   </button>
                 );
@@ -655,7 +655,7 @@ export default function CharmBar({
                   <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9b6c2c]">
                     Step 02 · Fit
                   </span>
-                  <h4 className="font-serif text-lg font-semibold text-[#231115]">
+                  <h4 className="font-serif text-lg font-semibold text-[#103942]">
                     {isNecklace ? 'Select Chain Length' : 'Select Wrist Size'}
                   </h4>
                 </div>
@@ -679,8 +679,8 @@ export default function CharmBar({
                         !enabled
                           ? 'opacity-35 cursor-not-allowed border-gray-200 bg-gray-50'
                           : active
-                          ? 'border-[#6d172b] bg-[#6d172b] text-white shadow-md'
-                          : 'border-[#e7d8c9] bg-[#faf6f1] text-[#231115] hover:border-[#b58b4c]'
+                          ? 'border-[#103942] bg-[#103942] text-white shadow-md'
+                          : 'border-[#e7d8c9] bg-[#faf6f1] text-[#103942] hover:border-[#b58b4c]'
                       }`}
                     >
                       <div className="text-sm font-black">{code}</div>
@@ -700,9 +700,9 @@ export default function CharmBar({
           </div>
 
           {/* Step 3: Live Order Register & CTA */}
-          <div className="order-4 rounded-3xl bg-[#231115] text-white p-4 sm:p-5 shadow-[0_20px_50px_-20px_rgba(35,17,21,0.5)]">
+          <div className="order-4 rounded-3xl bg-[#103942] text-white p-4 sm:p-5 shadow-[0_20px_50px_-20px_rgba(35,17,21,0.5)]">
             <div className="flex items-baseline justify-between">
-              <span className="text-[11px] uppercase tracking-[0.2em] text-[#e7c98f] font-bold">
+              <span className="text-[11px] uppercase tracking-[0.2em] text-[#ffd4a4] font-bold">
                 Estimated Total
               </span>
               <output className="font-serif text-3xl font-bold text-[#f7dca1]">
@@ -719,7 +719,7 @@ export default function CharmBar({
                 if (placed.length === 0) return showToast('Add at least one charm first');
                 setClosed(true);
               }}
-              className="w-full mt-4 py-3.5 rounded-full bg-gradient-to-r from-[#e5c27b] via-[#f2d699] to-[#d4af37] text-[#231115] font-bold text-sm tracking-wide shadow-lg hover:brightness-105 active:scale-[0.99] transition"
+              className="w-full mt-4 py-3.5 rounded-full bg-gradient-to-r from-[#e5c27b] via-[#f2d699] to-[#d4af37] text-[#103942] font-bold text-sm tracking-wide shadow-lg hover:brightness-105 active:scale-[0.99] transition"
             >
               Review &amp; Box It Up
             </button>
@@ -748,7 +748,7 @@ export default function CharmBar({
 
       {/* ================= TOAST ================= */}
       {toast && (
-        <div className="fixed left-1/2 bottom-6 -translate-x-1/2 bg-[#231115] text-[#f7dca1] border border-[#d4af37]/40 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold z-[70] shadow-xl">
+        <div className="fixed left-1/2 bottom-6 -translate-x-1/2 bg-[#103942] text-[#f7dca1] border border-[#d4af37]/40 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold z-[70] shadow-xl">
           {toast}
         </div>
       )}
@@ -756,7 +756,7 @@ export default function CharmBar({
       {/* ================= BOX IT UP REVIEW MODAL ================= */}
       {closed && selectedChain && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm grid place-items-center z-50 p-4">
-          <div className="bg-[#fffdf9] text-[#231115] rounded-3xl border border-[#e7d7c7] p-5 sm:p-6 w-full max-w-md max-h-[90dvh] overflow-y-auto shadow-2xl">
+          <div className="bg-[#fffdf9] text-[#103942] rounded-3xl border border-[#e7d7c7] p-5 sm:p-6 w-full max-w-md max-h-[90dvh] overflow-y-auto shadow-2xl">
             <div className="text-center border-b border-dashed border-[#dac7b5] pb-4">
               <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#9b6c2c]">
                 Charmistry Atelier Slip
@@ -780,7 +780,7 @@ export default function CharmBar({
                 const charm = charms.find(x => x.svg_key === c.id);
                 if (!charm) return null;
                 return (
-                  <div key={c.uid} className="flex justify-between items-center py-1 border-t border-[#f4ebe1]">
+                  <div key={c.uid} className="flex justify-between items-center py-1 border-t border-[#f3e8dc]">
                     <span className="flex items-center gap-2">
                       <span className="text-[10px] font-bold text-[#9b6c2c] w-4">#{i + 1}</span>
                       <span className="text-xl leading-none">
@@ -794,9 +794,9 @@ export default function CharmBar({
               })}
             </div>
 
-            <div className="flex justify-between items-center border-t-2 border-dashed border-[#231115] mt-4 pt-3 font-bold text-base">
+            <div className="flex justify-between items-center border-t-2 border-dashed border-[#103942] mt-4 pt-3 font-bold text-base">
               <span>TOTAL</span>
-              <span className="text-[#6d172b] font-serif text-xl">{formatPKR(price())}</span>
+              <span className="text-[#103942] font-serif text-xl">{formatPKR(price())}</span>
             </div>
 
             <div className="flex gap-3 mt-5">
@@ -811,7 +811,7 @@ export default function CharmBar({
                 type="button"
                 onClick={addToCart}
                 disabled={adding}
-                className="flex-1 py-3 rounded-full bg-[#6d172b] text-white text-sm font-bold hover:bg-[#521020] disabled:opacity-60 transition"
+                className="flex-1 py-3 rounded-full bg-[#103942] text-white text-sm font-bold hover:bg-[#0a2930] disabled:opacity-60 transition"
               >
                 {adding ? 'Adding…' : 'Add to Bag'}
               </button>

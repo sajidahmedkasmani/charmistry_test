@@ -1,25 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --bg-ivory: #faf7f2;
-  --bg-cream: #f4ebe1;
-  --ink-espresso: #231115;
-  --burgundy: #6d172b;
-  --gold: #d4af37;
+  --bg-ivory: #fbf8f3;
+  --bg-cream: #f3e8dc;
+  --ink-espresso: #103942;
+  --burgundy: #103942;
+  --gold: #c7a47c;
 }
 
 @theme inline {
   --font-sans: var(--font-body), system-ui, -apple-system, sans-serif;
   --font-serif: var(--font-display), Georgia, serif;
 
-  --color-ink: #231115;
-  --color-wine: #6d172b;
-  --color-wine-deep: #521020;
-  --color-pearl: #faf7f2;
-  --color-blush: #f4e6e1;
-  --color-sand: #efe4d6;
-  --color-brass: #8a5d22;
-  --color-gilt: #e7c98f;
+  --color-ink: #103942;
+  --color-wine: #103942;
+  --color-wine-deep: #0a2930;
+  --color-pearl: #fbf8f3;
+  --color-blush: #f5e8dc;
+  --color-sand: #e8d8c8;
+  --color-brass: #9b7756;
+  --color-gilt: #ffd4a4;
 }
 
 html {
@@ -34,7 +34,7 @@ body {
 }
 
 ::selection {
-  background: #6d172b;
+  background: #103942;
   color: #fff8f2;
 }
 

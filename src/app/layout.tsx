@@ -22,12 +22,16 @@ export const metadata: Metadata = {
   title: SITE.name,
   description:
     'Tarnish-resistant 18K gold plated jewelry, necklaces, anklets, and an interactive Charm Bar to build your custom bracelet.',
+  icons: {
+    icon: '/charmistry-logo.png',
+    apple: '/charmistry-logo.png',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${displayFont.variable} ${bodyFont.variable}`}>
-      <body className="min-h-screen bg-[#faf7f2] text-[#231115] antialiased">
+      <body className="min-h-screen bg-[#fbf8f3] text-[#103942] antialiased">
         <StorefrontShell footer={<StoreFooter />}>{children}</StorefrontShell>
       </body>
     </html>

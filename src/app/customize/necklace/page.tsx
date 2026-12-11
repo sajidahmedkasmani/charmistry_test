@@ -14,13 +14,13 @@ export default async function CustomizeNecklacePage({
   const initialChainId = chain ? Number(chain) : undefined;
 
   return (
-    <div className="bg-[#faf7f2] min-h-screen pb-20">
+    <div className="bg-[#fbf8f3] min-h-screen pb-20">
       <section className="border-b border-[#eadccf] bg-[radial-gradient(ellipse_at_top,#fffdf9,#f5ebe0)] py-10 sm:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6d172b]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.2em] text-[#6d172b]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#103942]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.2em] text-[#103942]">
             <Sparkles className="w-3.5 h-3.5" /> Bespoke Jewelry Studio
           </span>
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#231115] mt-3">
+          <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#103942] mt-3">
             Customize Your Necklace
           </h1>
           <p className="text-sm sm:text-base text-[#664e53] max-w-2xl mx-auto mt-2">

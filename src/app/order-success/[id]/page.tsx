@@ -38,7 +38,7 @@ export default async function OrderSuccess({
   const items = itemRows ?? [];
 
   return (
-    <div className="bg-[#faf7f2] min-h-screen py-14 px-4 sm:px-6">
+    <div className="bg-[#fbf8f3] min-h-screen py-14 px-4 sm:px-6">
       <div className="max-w-3xl mx-auto rounded-[32px] border border-[#e7d8c9] bg-white p-6 sm:p-10 shadow-sm">
         <div className="text-center border-b border-[#f0e3d6] pb-6">
           <div className="w-14 h-14 mx-auto rounded-full bg-emerald-50 text-emerald-700 grid place-items-center mb-3">
@@ -47,11 +47,11 @@ export default async function OrderSuccess({
           <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#9b6c2c]">
             Order Confirmed
           </span>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#231115] mt-1">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#103942] mt-1">
             Thank You{order ? `, ${order.customer_name}` : ''}!
           </h1>
           <p className="mt-2 text-sm text-[#664e53]">
-            Your order number is <strong className="text-[#6d172b]">#{id}</strong>. Our studio has received your design and will confirm via phone shortly.
+            Your order number is <strong className="text-[#103942]">#{id}</strong>. Our studio has received your design and will confirm via phone shortly.
           </p>
           {email === 'sent' ? (
             <p className="mt-2 text-sm text-emerald-700">Order confirmation email sent.</p>
@@ -64,7 +64,7 @@ export default async function OrderSuccess({
 
         {items.length > 0 && (
           <div className="mt-6 space-y-4">
-            <h2 className="font-serif text-xl font-bold text-[#231115]">Your Ordered Pieces</h2>
+            <h2 className="font-serif text-xl font-bold text-[#103942]">Your Ordered Pieces</h2>
             {items.map(item => {
               const custom: CustomBraceletData | null = item.custom_data
                 ? typeof item.custom_data === 'string'
@@ -76,14 +76,14 @@ export default async function OrderSuccess({
                 <div key={item.id} className="rounded-2xl border border-[#efe2d5] bg-[#fcf9f5] p-4">
                   <div className="flex justify-between items-start gap-3">
                     <div>
-                      <p className="font-bold text-sm text-[#231115]">{item.name}</p>
+                      <p className="font-bold text-sm text-[#103942]">{item.name}</p>
                       {custom && (
                         <p className="text-xs text-[#6f575c] mt-0.5">
                           Chain: {custom.chainName} ({custom.chainColor || 'Standard'}) · Size: {custom.sizeLabel || custom.size || 'M'}
                         </p>
                       )}
                     </div>
-                    <span className="font-bold text-sm text-[#6d172b]">{formatPKR(item.price)}</span>
+                    <span className="font-bold text-sm text-[#103942]">{formatPKR(item.price)}</span>
                   </div>
 
                   {(item.item_type === 'custom_bracelet' || item.item_type === 'custom_necklace') && custom && (
@@ -107,7 +107,7 @@ export default async function OrderSuccess({
             {order && (
               <div className="flex justify-between items-center pt-3 border-t border-[#e5d5c5] font-bold">
                 <span className="text-xs uppercase tracking-wider text-[#6f575c]">Total (Cash on Delivery)</span>
-                <span className="font-serif text-2xl text-[#6d172b]">{formatPKR(order.total)}</span>
+                <span className="font-serif text-2xl text-[#103942]">{formatPKR(order.total)}</span>
               </div>
             )}
           </div>
@@ -116,13 +116,13 @@ export default async function OrderSuccess({
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
             href="/charm-bar"
-            className="inline-flex items-center gap-2 rounded-full bg-[#6d172b] px-6 py-3 text-xs font-bold text-white hover:bg-[#521020] transition"
+            className="inline-flex items-center gap-2 rounded-full bg-[#103942] px-6 py-3 text-xs font-bold text-white hover:bg-[#0a2930] transition"
           >
             <Sparkles className="w-4 h-4 text-[#f7dca1]" /> Design Another Bracelet
           </Link>
           <Link
             href="/products"
-            className="inline-flex items-center gap-2 rounded-full border border-[#d6c2ae] bg-white px-6 py-3 text-xs font-bold text-[#231115] hover:border-[#6d172b] transition"
+            className="inline-flex items-center gap-2 rounded-full border border-[#d6c2ae] bg-white px-6 py-3 text-xs font-bold text-[#103942] hover:border-[#103942] transition"
           >
             Continue Shopping <ArrowRight className="w-4 h-4" />
           </Link>

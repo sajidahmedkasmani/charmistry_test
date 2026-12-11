@@ -55,7 +55,7 @@ export default function AddToCartButton({
         type="button"
         onClick={handleAdd}
         disabled={loading}
-        className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#231115] px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#6d172b] transition disabled:opacity-60"
+        className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#103942] px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#103942] transition disabled:opacity-60"
       >
         {added ? <Check className="w-3.5 h-3.5 text-[#f7dca1]" /> : <ShoppingBag className="w-3.5 h-3.5" />}
         {added ? 'Added' : loading ? '...' : 'Add'}
@@ -68,7 +68,7 @@ export default function AddToCartButton({
       type="button"
       onClick={handleAdd}
       disabled={loading}
-      className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#6d172b] px-6 py-3.5 text-sm font-bold text-white shadow-lg hover:bg-[#521020] active:scale-[0.99] transition disabled:opacity-60"
+      className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#103942] px-6 py-3.5 text-sm font-bold text-white shadow-lg hover:bg-[#0a2930] active:scale-[0.99] transition disabled:opacity-60"
     >
       {added ? <Check className="w-4 h-4 text-[#f7dca1]" /> : <ShoppingBag className="w-4 h-4" />}
       {added ? 'Added to Bag ✓' : loading ? 'Adding to Bag…' : 'Add to Shopping Bag'}

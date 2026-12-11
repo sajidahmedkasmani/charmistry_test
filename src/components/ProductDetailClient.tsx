@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import AddToCartButton from './AddToCartButton';
+import WishlistButton from './WishlistButton';
 import type { Product } from '@/lib/types';
 
 export default function ProductDetailClient({ product }: { product: Product }) {
@@ -16,7 +17,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           <button
             type="button"
             onClick={() => setQty(q => Math.max(1, q - 1))}
-            className="p-2.5 text-[#231115] hover:text-[#6d172b]"
+            className="p-2.5 text-[#103942] hover:text-[#103942]"
             aria-label="Decrease quantity"
           >
             <Minus className="w-3.5 h-3.5" />
@@ -25,7 +26,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           <button
             type="button"
             onClick={() => setQty(q => q + 1)}
-            className="p-2.5 text-[#231115] hover:text-[#6d172b]"
+            className="p-2.5 text-[#103942] hover:text-[#103942]"
             aria-label="Increase quantity"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -34,6 +35,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
       </div>
 
       <AddToCartButton product={product} quantity={qty} variant="full" />
+      <WishlistButton productId={product.id} />
     </div>
   );
 }

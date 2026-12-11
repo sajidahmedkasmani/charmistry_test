@@ -69,13 +69,13 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="bg-[#faf7f2] min-h-screen py-10 pb-20">
+    <div className="bg-[#fbf8f3] min-h-screen py-10 pb-20">
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <div className="mb-8">
           <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#9b6c2c]">
             Cash on Delivery
           </span>
-          <h1 className="font-serif text-4xl font-bold text-[#231115] mt-1">Checkout</h1>
+          <h1 className="font-serif text-4xl font-bold text-[#103942] mt-1">Checkout</h1>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] items-start">
@@ -84,10 +84,10 @@ export default function CheckoutPage() {
             onSubmit={placeOrder}
             className="rounded-3xl border border-[#e7d8c9] bg-white p-6 sm:p-8 shadow-sm space-y-4"
           >
-            <h2 className="font-serif text-2xl font-bold text-[#231115]">Delivery Details</h2>
+            <h2 className="font-serif text-2xl font-bold text-[#103942]">Delivery Details</h2>
             <p className="text-sm text-[#6f575c]">
               Checking out as a guest is always available.{' '}
-              <Link href="/account" className="font-bold text-[#6d172b] hover:underline">Sign in or create an account</Link>
+              <Link href="/account" className="font-bold text-[#103942] hover:underline">Sign in or create an account</Link>
               {' '}to prefill your name and email.
             </p>
 
@@ -98,7 +98,7 @@ export default function CheckoutPage() {
                 placeholder="e.g. Ayesha Khan"
                 value={form.name}
                 onChange={e => setForm({ ...form, name: e.target.value })}
-                className="w-full p-3.5 rounded-2xl border border-[#e3d3c3] bg-[#fcfaf7] text-sm focus:outline-none focus:border-[#6d172b]"
+                className="w-full p-3.5 rounded-2xl border border-[#e3d3c3] bg-[#fcfaf7] text-sm focus:outline-none focus:border-[#103942]"
               />
             </div>
 
@@ -111,7 +111,7 @@ export default function CheckoutPage() {
                   placeholder="you@example.com"
                   value={form.email}
                   onChange={e => setForm({ ...form, email: e.target.value })}
-                  className="w-full p-3.5 rounded-2xl border border-[#e3d3c3] bg-[#fcfaf7] text-sm focus:outline-none focus:border-[#6d172b]"
+                  className="w-full p-3.5 rounded-2xl border border-[#e3d3c3] bg-[#fcfaf7] text-sm focus:outline-none focus:border-[#103942]"
                 />
               </div>
               <div>
@@ -121,7 +121,7 @@ export default function CheckoutPage() {
                   placeholder="03XX-XXXXXXX"
                   value={form.phone}
                   onChange={e => setForm({ ...form, phone: e.target.value })}
-                  className="w-full p-3.5 rounded-2xl border border-[#e3d3c3] bg-[#fcfaf7] text-sm focus:outline-none focus:border-[#6d172b]"
+                  className="w-full p-3.5 rounded-2xl border border-[#e3d3c3] bg-[#fcfaf7] text-sm focus:outline-none focus:border-[#103942]"
                 />
               </div>
             </div>
@@ -135,7 +135,7 @@ export default function CheckoutPage() {
                 placeholder="House #, Street, Sector/Block, City"
                 value={form.address}
                 onChange={e => setForm({ ...form, address: e.target.value })}
-                className="w-full p-3.5 rounded-2xl border border-[#e3d3c3] bg-[#fcfaf7] text-sm focus:outline-none focus:border-[#6d172b]"
+                className="w-full p-3.5 rounded-2xl border border-[#e3d3c3] bg-[#fcfaf7] text-sm focus:outline-none focus:border-[#103942]"
                 rows={3}
               />
             </div>
@@ -148,7 +148,7 @@ export default function CheckoutPage() {
 
             <button
               disabled={submitting || loading || cart.length === 0}
-              className="w-full py-4 rounded-full bg-[#6d172b] text-white font-bold text-sm shadow-lg hover:bg-[#521020] disabled:opacity-50 transition inline-flex items-center justify-center gap-2"
+              className="w-full py-4 rounded-full bg-[#103942] text-white font-bold text-sm shadow-lg hover:bg-[#0a2930] disabled:opacity-50 transition inline-flex items-center justify-center gap-2"
             >
               <Lock className="w-4 h-4 text-[#f7dca1]" />
               {submitting ? 'Placing Your Order…' : `Place Order (Cash on Delivery) · ${formatPKR(total)}`}
@@ -167,8 +167,8 @@ export default function CheckoutPage() {
           {/* Order Items Preview */}
           <aside className="rounded-3xl border border-[#e7d8c9] bg-white p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-serif text-2xl font-bold text-[#231115]">Your Pieces</h2>
-              <Link href="/cart" className="text-xs font-bold text-[#6d172b] hover:underline">
+              <h2 className="font-serif text-2xl font-bold text-[#103942]">Your Pieces</h2>
+              <Link href="/cart" className="text-xs font-bold text-[#103942] hover:underline">
                 Edit Bag
               </Link>
             </div>
@@ -197,7 +197,7 @@ export default function CheckoutPage() {
                     )}
                     <div className="flex justify-between items-start gap-2 text-sm">
                       <div>
-                        <p className="font-bold text-[#231115]">{c.name}</p>
+                        <p className="font-bold text-[#103942]">{c.name}</p>
                         {c.type === 'custom_bracelet' || c.type === 'custom_necklace' ? (
                           <p className="text-xs text-[#6f575c]">
                             {c.chainColor} · {c.sizeLabel || `Size ${c.size || 'M'}`} · {(c.placedCharms?.length ?? c.charms?.length ?? 0)} charms
@@ -206,7 +206,7 @@ export default function CheckoutPage() {
                           <p className="text-xs text-[#6f575c]">Qty: {c.quantity ?? 1}</p>
                         )}
                       </div>
-                      <span className="font-bold text-[#6d172b] shrink-0">
+                      <span className="font-bold text-[#103942] shrink-0">
                         {formatPKR(Number(c.total) * (c.quantity ?? 1))}
                       </span>
                     </div>
@@ -217,7 +217,7 @@ export default function CheckoutPage() {
                   <span className="text-xs font-bold uppercase tracking-wider text-[#6f575c]">
                     Total Payable (COD)
                   </span>
-                  <span className="font-serif text-2xl font-bold text-[#6d172b]">
+                  <span className="font-serif text-2xl font-bold text-[#103942]">
                     {formatPKR(total)}
                   </span>
                 </div>

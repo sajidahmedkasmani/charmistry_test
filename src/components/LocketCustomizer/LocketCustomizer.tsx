@@ -50,7 +50,7 @@ function PendantArtwork({ pendant, finish, engraving, font }: {
           <stop offset=".58" stopColor="#fff0bd" />
           <stop offset="1" stopColor={color} />
         </linearGradient>
-        <filter id="shadow"><feDropShadow dx="0" dy="7" stdDeviation="7" floodColor="#6d172b" floodOpacity=".22" /></filter>
+        <filter id="shadow"><feDropShadow dx="0" dy="7" stdDeviation="7" floodColor="#103942" floodOpacity=".22" /></filter>
       </defs>
       <path d="M210 18 C210 85 210 92 210 124" stroke={color} strokeWidth="3" fill="none" />
       <path d="M196 18 Q210 5 224 18 L210 35 Z" fill="url(#metal)" stroke={color} />
@@ -132,31 +132,31 @@ export default function LocketCustomizer() {
         <section className="order-1 space-y-4 rounded-3xl border border-[#ead9cb] bg-white p-4 shadow-sm sm:p-5">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#9b6c2c]">Step 01 · Choose</p>
-            <h2 className="mt-1 font-serif text-2xl font-semibold text-[#231115]">Choose Your Locket</h2>
+            <h2 className="mt-1 font-serif text-2xl font-semibold text-[#103942]">Choose Your Locket</h2>
           </div>
           <div className="grid grid-cols-2 gap-3">
             {PENDANTS.map(item => (
               <button key={item.id} type="button" onClick={() => setPendant(item.id)}
-                className={`rounded-2xl border p-3 text-left transition ${pendant === item.id ? 'border-[#6d172b] bg-[#fdf5f5] ring-2 ring-[#6d172b]/10' : 'border-[#eee1d4] hover:border-[#c9a36c]'}`}>
+                className={`rounded-2xl border p-3 text-left transition ${pendant === item.id ? 'border-[#103942] bg-[#fdf5f5] ring-2 ring-[#103942]/10' : 'border-[#eee1d4] hover:border-[#c9a36c]'}`}>
                 <span className="mb-2 flex h-20 items-center justify-center rounded-xl bg-[#f8f0e7]">
                   <span className="text-4xl" style={{ color: selectedFinish.hex }}>
                     {item.id === 'heart' ? '♡' : item.id === 'bar' ? '▰' : item.id === 'oval' ? '◉' : '●'}
                   </span>
                 </span>
-                <span className="block text-sm font-semibold text-[#231115]">{item.name}</span>
+                <span className="block text-sm font-semibold text-[#103942]">{item.name}</span>
                 <span className="mt-1 block text-xs text-[#806b65]">{money(item.price)}</span>
-                {pendant === item.id && <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#6d172b]"><Check className="h-3 w-3" /> Selected</span>}
+                {pendant === item.id && <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#103942]"><Check className="h-3 w-3" /> Selected</span>}
               </button>
             ))}
           </div>
 
           <div className="border-t border-[#f0e5dc] pt-4">
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#9b6c2c]">Step 02 · Finish</p>
-            <h3 className="mt-1 font-serif text-xl font-semibold text-[#231115]">Choose Your Finish</h3>
+            <h3 className="mt-1 font-serif text-xl font-semibold text-[#103942]">Choose Your Finish</h3>
             <div className="mt-3 grid grid-cols-3 gap-2">
               {FINISHES.map(item => (
                 <button key={item.id} type="button" onClick={() => setFinish(item.id)}
-                  className={`rounded-xl border p-2 text-center ${finish === item.id ? 'border-[#6d172b] bg-[#fdf5f5]' : 'border-[#eee1d4]'}`}>
+                  className={`rounded-xl border p-2 text-center ${finish === item.id ? 'border-[#103942] bg-[#fdf5f5]' : 'border-[#eee1d4]'}`}>
                   <span className="mx-auto mb-2 block h-7 w-7 rounded-full border border-black/10 shadow-inner" style={{ background: `linear-gradient(135deg,#fff,${item.hex},#fff)` }} />
                   <span className="block text-xs font-semibold text-[#38252a]">{item.name}</span>
                   {item.extra > 0 && <span className="block text-[10px] text-[#8b6a55]">+{money(item.extra)}</span>}
@@ -167,14 +167,14 @@ export default function LocketCustomizer() {
 
           <div className="border-t border-[#f0e5dc] pt-4">
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#9b6c2c]">Step 03 · Personalize</p>
-            <h3 className="mt-1 font-serif text-xl font-semibold text-[#231115]">Add Your Engraving</h3>
+            <h3 className="mt-1 font-serif text-xl font-semibold text-[#103942]">Add Your Engraving</h3>
             <label htmlFor="locket-engraving" className="mt-3 block text-xs font-semibold text-[#6f575c]">Name, initials or short message (max 12 characters)</label>
             <input id="locket-engraving" value={engraving} maxLength={12} onChange={e => setEngraving(e.target.value)}
-              placeholder="e.g. Sajid" className="mt-2 w-full rounded-xl border border-[#e6d6c6] bg-[#fffcf9] px-3 py-3 text-sm text-[#231115] outline-none focus:border-[#8a233b]" />
+              placeholder="e.g. Sajid" className="mt-2 w-full rounded-xl border border-[#e6d6c6] bg-[#fffcf9] px-3 py-3 text-sm text-[#103942] outline-none focus:border-[#8a233b]" />
             <div className="mt-3 grid grid-cols-3 gap-2">
               {FONTS.map(item => (
                 <button key={item.id} type="button" onClick={() => setFont(item.id)}
-                  className={`rounded-xl border px-2 py-2 text-xs ${font === item.id ? 'border-[#6d172b] bg-[#fdf5f5] font-bold text-[#6d172b]' : 'border-[#eee1d4] text-[#604c4f]'}`}>
+                  className={`rounded-xl border px-2 py-2 text-xs ${font === item.id ? 'border-[#103942] bg-[#fdf5f5] font-bold text-[#103942]' : 'border-[#eee1d4] text-[#604c4f]'}`}>
                   {item.name}
                 </button>
               ))}
@@ -183,13 +183,13 @@ export default function LocketCustomizer() {
 
           <div className="border-t border-[#f0e5dc] pt-4">
             <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#9b6c2c]">Step 04 · Complete</p>
-            <h3 className="mt-1 font-serif text-xl font-semibold text-[#231115]">Choose Your Chain</h3>
+            <h3 className="mt-1 font-serif text-xl font-semibold text-[#103942]">Choose Your Chain</h3>
             <div className="mt-3 space-y-2">
               {CHAINS.map(item => (
                 <button key={item.id} type="button" onClick={() => setChain(item.id)}
-                  className={`flex w-full items-center justify-between rounded-xl border p-3 text-left ${chain === item.id ? 'border-[#6d172b] bg-[#fdf5f5]' : 'border-[#eee1d4]'}`}>
-                  <span><span className="block text-sm font-semibold text-[#231115]">{item.name}</span><span className="text-[11px] text-[#806b65]">{item.extra ? `+${money(item.extra)}` : 'Included'}</span></span>
-                  {chain === item.id && <Check className="h-4 w-4 text-[#6d172b]" />}
+                  className={`flex w-full items-center justify-between rounded-xl border p-3 text-left ${chain === item.id ? 'border-[#103942] bg-[#fdf5f5]' : 'border-[#eee1d4]'}`}>
+                  <span><span className="block text-sm font-semibold text-[#103942]">{item.name}</span><span className="text-[11px] text-[#806b65]">{item.extra ? `+${money(item.extra)}` : 'Included'}</span></span>
+                  {chain === item.id && <Check className="h-4 w-4 text-[#103942]" />}
                 </button>
               ))}
             </div>
@@ -198,7 +198,7 @@ export default function LocketCustomizer() {
 
         <section className="order-2 rounded-3xl border border-[#ead9cb] bg-white p-4 shadow-sm sm:p-5 lg:sticky lg:top-6">
           <div className="flex items-center justify-between border-b border-[#f0e5dc] pb-4">
-            <div><p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#9b6c2c]">Your design</p><h2 className="mt-1 font-serif text-2xl font-semibold text-[#231115]">Locket Studio</h2></div>
+            <div><p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#9b6c2c]">Your design</p><h2 className="mt-1 font-serif text-2xl font-semibold text-[#103942]">Locket Studio</h2></div>
             <Sparkles className="h-5 w-5 text-[#b58b4c]" />
           </div>
           <div className="mt-4 aspect-[1/1] overflow-hidden rounded-2xl border border-[#ead9cb] bg-[radial-gradient(ellipse_at_50%_30%,#fffdf9,#f2e4d6)] p-2">
@@ -207,8 +207,8 @@ export default function LocketCustomizer() {
           <p className="mt-3 text-center text-xs text-[#806b65]">Your preview updates as you customize.</p>
         </section>
 
-        <aside className="order-3 rounded-3xl bg-[#231115] p-5 text-white shadow-lg lg:sticky lg:top-6">
-          <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#e7c98f]">Order summary</p>
+        <aside className="order-3 rounded-3xl bg-[#103942] p-5 text-white shadow-lg lg:sticky lg:top-6">
+          <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[#ffd4a4]">Order summary</p>
           <h2 className="mt-1 font-serif text-2xl font-semibold">Your Locket</h2>
           <div className="mt-5 space-y-3 border-b border-white/15 pb-4 text-sm">
             <div className="flex justify-between gap-3"><span className="text-white/70">{selectedPendant.name}</span><span>{money(selectedPendant.price)}</span></div>
@@ -216,9 +216,9 @@ export default function LocketCustomizer() {
             <div className="flex justify-between gap-3"><span className="text-white/70">{selectedChain.name}</span><span>{selectedChain.extra ? money(selectedChain.extra) : 'Included'}</span></div>
             <div className="flex justify-between gap-3"><span className="text-white/70">Engraving</span><span>{engraving.trim() ? 'Personalized' : 'Not added'}</span></div>
           </div>
-          <div className="mt-4 flex items-end justify-between"><span className="text-xs font-bold uppercase tracking-wider text-[#e7c98f]">Estimated total</span><strong className="font-serif text-2xl text-[#f7dca1]">{money(total)}</strong></div>
+          <div className="mt-4 flex items-end justify-between"><span className="text-xs font-bold uppercase tracking-wider text-[#ffd4a4]">Estimated total</span><strong className="font-serif text-2xl text-[#f7dca1]">{money(total)}</strong></div>
           <button type="button" onClick={addToCart} disabled={adding}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#e5c27b] via-[#f2d699] to-[#d4af37] px-4 py-3.5 text-sm font-bold text-[#231115] transition hover:brightness-105 disabled:opacity-60">
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#e5c27b] via-[#f2d699] to-[#d4af37] px-4 py-3.5 text-sm font-bold text-[#103942] transition hover:brightness-105 disabled:opacity-60">
             <ShoppingBag className="h-4 w-4" /> {adding ? 'Adding...' : 'Add to Bag'}
           </button>
           {added && <a href="/cart" className="mt-3 block text-center text-xs font-semibold text-[#f7dca1] underline">View bag and checkout</a>}
@@ -227,7 +227,7 @@ export default function LocketCustomizer() {
         </aside>
       </div>
       <div className="rounded-2xl border border-[#ead9cb] bg-[#fffaf4] p-4 text-xs leading-relaxed text-[#765d57]">
-        <strong className="text-[#6d172b]">Preview note:</strong> The pendant artwork is an editable illustrative preview, not a photograph or exact manufacturing mockup.
+        <strong className="text-[#103942]">Preview note:</strong> The pendant artwork is an editable illustrative preview, not a photograph or exact manufacturing mockup.
       </div>
     </div>
   );
