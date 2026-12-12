@@ -101,3 +101,35 @@
   .adm::before, .adm .adm-in, .adm .adm-orb { animation: none !important; }
   .adm .adm-toast { animation-duration: 3.6s; }
 }
+
+/* Light admin theme with the brand green reserved for key actions. */
+.adm {
+  --a-bg: #f6f7f5;
+  --a-text: #243b37;
+  --a-dim: #71807b;
+  --a-peach: #2f6c5c;
+  --a-peach-ink: #ffffff;
+  --a-rose: #a64a4a;
+  --a-line: #e1e7e3;
+  background: var(--a-bg);
+  color: var(--a-text);
+  color-scheme: light;
+}
+.adm::before { background: radial-gradient(40% 35% at 92% 4%, rgba(47,108,92,.07), transparent 70%); animation: none; }
+.adm::after { display: none; }
+.adm .adm-glass { background: #fff; border-color: var(--a-line); box-shadow: 0 8px 28px -22px rgba(28,55,45,.32); }
+.adm .adm-soft { background: #fff; border-color: var(--a-line); }
+.adm .adm-soft:hover, .adm details[open].adm-soft { background: #fbfdfc; border-color: rgba(47,108,92,.28); }
+.adm .adm-topbar, .adm .adm-bottomnav { background: rgba(255,255,255,.96); }
+.adm .adm-drawer { background: #fff; color: var(--a-text); border-color: var(--a-line); }
+.adm .adm-input { background: #fff; border-color: #d7e0db; color: var(--a-text); }
+.adm .adm-input::placeholder { color: #8a9891; }
+.adm .adm-input:hover { border-color: #a9c0b5; }
+.adm .adm-input:focus { background: #fff; box-shadow: 0 0 0 4px rgba(47,108,92,.12); }
+.adm select.adm-input option { background: #fff; color: var(--a-text); }
+.adm .adm-check { background: #fff; border-color: #c4d0ca; }
+.adm .adm-btn-ghost, .adm .adm-icon { background: #fff; border-color: var(--a-line); color: var(--a-text); }
+.adm .adm-btn-ghost:hover, .adm .adm-icon:hover { background: #f2f7f4; }
+.adm .adm-nav:hover { background: #edf5f1; color: #245c4d; }
+.adm .adm-nav[aria-current="page"] { background: #e5f0eb; color: #245c4d; box-shadow: inset 3px 0 0 var(--a-peach); }
+.adm .adm-count { background: #e5f0eb; color: #245c4d; }

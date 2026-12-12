@@ -72,8 +72,8 @@ export default function StoreHeader({
 
       <div className="border-b border-sand bg-pearl/95 backdrop-blur-xl">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" aria-label={config.brandName} className="block h-10 w-28 shrink-0 overflow-hidden rounded-sm sm:h-12 sm:w-40">
-            <Image src="/charmistry-logo.png" alt={config.brandName} width={750} height={750} className="h-10 w-28 object-cover object-[center_35%] sm:h-12 sm:w-40" priority />
+          <Link href="/" aria-label={config.brandName} className="flex h-12 w-32 shrink-0 items-center sm:h-14 sm:w-40">
+            <Image src="/charmistry-logo.png" alt={config.brandName} width={750} height={750} className="h-12 w-32 object-contain sm:h-14 sm:w-40" priority />
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-9 text-sm font-medium text-ink/75 md:flex">

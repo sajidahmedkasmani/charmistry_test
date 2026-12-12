@@ -7,7 +7,7 @@ import AdminShell from './AdminShell';
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
 
-  if (!user) return <div className="adm">{children}</div>;
+  if (!user) return <div className="adm min-h-screen bg-[#f6f7f5] text-[#243b37]">{children}</div>;
 
   let pending = 0;
   try {

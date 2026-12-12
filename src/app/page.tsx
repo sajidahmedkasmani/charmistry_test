@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Check, Headphones, Truck, Banknote, ShieldCheck, Plus, Star, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { Check, Headphones, Truck, Banknote, ShieldCheck, Plus, ArrowUpRight } from 'lucide-react';
 import { getCategories, getChains, getCharms, getLatestProducts, getProducts, getHeroVideos, getSiteSettings, getTestimonials, getFaqs } from '@/lib/data';
 import { formatPKR } from '@/lib/bracelet-config';
 import { BraceletPreview } from '@/components/CharmBar/BraceletPreview';
@@ -11,6 +11,7 @@ import Ticker from '@/components/home/Ticker';
 import Reveal from '@/components/Reveal';
 import CategorySlider from '@/components/home/CategorySlider';
 import CustomizeInfo from '@/components/CustomizeInfo';
+import TestimonialSlider from '@/components/home/TestimonialSlider';
 // import { Reveal, SplitText } from '@/components/Reveal';
 import { TRUST_POINTS } from '@/lib/home-content';
 
@@ -66,7 +67,7 @@ export default async function HomePage() {
 
       {/* Categories */}
       {/* {categories.length > 0 && (
-        <section className="bg-pearl py-20 sm:py-28">
+        <section className="bg-pearl py-16 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <SectionHeading index="01 — Categories" title="Shop by category" href="/products" linkLabel="View all jewelry" />
             <ul className="flex flex-wrap justify-center gap-x-5 gap-y-12">
@@ -115,7 +116,7 @@ export default async function HomePage() {
 
       {/* New arrivals */}
       {latest.length > 0 && (
-        <section id="new" className="scroll-mt-28 bg-white py-20 sm:py-28">
+        <section id="new" className="scroll-mt-28 bg-white py-16 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <SectionHeading index="02 — Just landed" title="New arrivals" text="The latest pieces to join the collection." href="/products" linkLabel="Shop everything" />
             <Reveal><ProductSlider products={latest} /></Reveal>
@@ -293,32 +294,15 @@ export default async function HomePage() {
       </section>
 
       {/* Testimonials */}
-      {testimonials.length > 0 && <section className="bg-[#f3e8dc] py-20 sm:py-28">
+      {testimonials.length > 0 && <section className="bg-[#f3e8dc] py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <SectionHeading index="04 — Reviews" title="Loved, worn, and shared." text="A few kind words from the people who wear Charmistry every day." />
-          <ul className="grid gap-5 md:grid-cols-3">
-            {testimonials.map((t, i) => (
-              <Reveal key={t.id ?? `${t.name}-${i}`} delay={i * 0.1} className="flex h-full flex-col rounded-[28px] border border-[#c7a47c]/35 bg-[#fbf8f3] p-7 shadow-[0_18px_45px_-34px_rgba(16,57,66,.45)] sm:p-8">
-                <div className="flex items-center justify-between gap-4">
-                  <span className="font-serif text-sm italic text-[#9b7756]">A customer note</span>
-                  <span aria-hidden="true" className="font-serif text-5xl leading-none text-[#c7a47c]/65">&ldquo;</span>
-                </div>
-                <div className="flex gap-1 text-[#9b7756]" aria-label="5 out of 5 stars">
-                  {Array.from({ length: 5 }).map((_, k) => <Star key={k} className="h-4 w-4 fill-current" />)}
-                </div>
-                <blockquote className="mt-5 flex-1 font-serif text-[22px] leading-snug text-ink">{t.quote}</blockquote>
-                <div className="mt-7 flex items-center gap-3 border-t border-[#c7a47c]/30 pt-5">
-                  <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#103942] font-serif text-lg text-[#ffd4a4]">{t.name?.charAt(0)?.toUpperCase() ?? 'C'}</span>
-                  <div className="min-w-0"><p className="truncate text-sm font-bold text-ink">{t.name}{t.city ? ` · ${t.city}` : ''}</p><p className="truncate text-xs text-ink/55">{t.item}</p></div>
-                </div>
-              </Reveal>
-            ))}
-          </ul>
+          <TestimonialSlider testimonials={testimonials} />
         </div>
       </section>}
 
       {/* FAQs */}
-      {faqs.length > 0 && <section id="faq" className="scroll-mt-28 bg-pearl py-20 sm:py-28">
+      {faqs.length > 0 && <section id="faq" className="scroll-mt-28 bg-pearl py-16 sm:py-24">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
           <Reveal>
             <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.35em] text-wine">

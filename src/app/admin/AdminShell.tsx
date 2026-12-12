@@ -56,7 +56,7 @@ export default function AdminShell({
   const Sidebar = (
     <>
       <div className="px-2">
-        <Image src="/charmistry-logo.png" alt={SITE.name} width={750} height={750} className="h-12 w-40 rounded-sm object-cover object-[center_35%]" />
+        <Image src="/charmistry-logo.png" alt={SITE.name} width={750} height={750} className="h-14 w-40 object-contain" />
         <p className="adm-dim mt-1 text-xs">Atelier admin</p>
       </div>
 
