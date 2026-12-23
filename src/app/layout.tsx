@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
+import './motion.css';
 import StorefrontShell from '@/components/StorefrontShell';
 import StoreFooter from '@/components/StoreFooter';
 import { SITE } from '@/lib/site-config';
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${displayFont.variable} ${bodyFont.variable}`}>
-      <body className="min-h-screen bg-[#fbf8f3] text-[#103942] antialiased">
+      <body className="min-h-screen bg-[#faf6f0] text-[#103942] antialiased">
         <StorefrontShell footer={<StoreFooter />}>{children}</StorefrontShell>
       </body>
     </html>

@@ -1,0 +1,63 @@
+/* Subtle motion & surface tokens unified to Charmistry logo green (#103942),
+   warm cream (#faf6f0 / #f2ebe0), and brushed champagne gold (#c59f67). */
+:root {
+  --mo-espresso: #103942;
+  --mo-espresso-2: #0a242a;
+  --mo-champagne: #efd0a1;
+  --mo-gold: #c59f67;
+  --mo-ivory: #faf6f0;
+  --mo-cream: #f2ebe0;
+}
+
+/* ---------- pointer sheen on feature cards ---------- */
+.mo-spot {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.mo-spot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(197, 159, 103, 0.14), transparent 72%);
+}
+.mo-spot:hover::before {
+  opacity: 1;
+}
+
+/* ---------- subtle weighted 3D tilt ---------- */
+.mo-tilt {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+/* ---------- delicate levitation for accent hardware ---------- */
+@keyframes mo-float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-10px) rotate(calc(var(--r, 0deg) + 3deg)); }
+}
+.mo-float {
+  animation: mo-float var(--t, 8s) ease-in-out infinite;
+  animation-delay: var(--dl, 0s);
+}
+
+/* ---------- outline typography (kept ultra-subtle when used) ---------- */
+.mo-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(239, 208, 161, 0.14);
+}
+.mo-outline-dark {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(16, 57, 66, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mo-float { animation: none !important; }
+  .mo-tilt,
+  .mo-spot::before { transition: none !important; }
+}

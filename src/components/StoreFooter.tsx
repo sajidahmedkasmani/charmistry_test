@@ -5,7 +5,7 @@ import { getFooterData } from '@/lib/footer-data';
 
 function InstagramIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
       <rect x="3" y="3" width="18" height="18" rx="5" />
       <circle cx="12" cy="12" r="4" />
       <circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none" />
@@ -15,7 +15,7 @@ function InstagramIcon() {
 
 function FacebookIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
       <path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3z" />
     </svg>
   );
@@ -27,24 +27,29 @@ export default async function StoreFooter() {
   const social = [
     { href: cfg.instagram, label: 'Instagram', icon: <InstagramIcon /> },
     { href: cfg.facebook, label: 'Facebook', icon: <FacebookIcon /> },
-    { href: cfg.whatsapp, label: 'WhatsApp', icon: <MessageCircle className="h-5 w-5" /> },
+    { href: cfg.whatsapp, label: 'WhatsApp', icon: <MessageCircle className="h-4 w-4" /> },
   ].filter(s => s.href);
 
-  const linkClass = 'link-draw text-sm text-white/65 transition-colors hover:text-white';
+  const linkClass = 'link-draw text-sm text-[#faf6f0]/70 transition-colors hover:text-[#efd0a1]';
 
   return (
-    <footer className="on-dark relative overflow-hidden bg-ink text-white">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-wine/30 blur-3xl" />
+    <footer className="on-dark relative overflow-hidden border-t border-[#c59f67]/20 bg-[#103942] text-[#faf6f0]">
       <div className="mx-auto max-w-7xl px-4 pt-16 sm:px-6">
-        <div className="grid gap-12 pb-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+        <div className="grid gap-12 pb-14 md:grid-cols-2 lg:grid-cols-[1.45fr_1fr_1fr_1.25fr]">
           <div>
-            <Image src="/charmistry-logo.png" alt={cfg.brandName} width={750} height={750} className="h-16 w-40 rounded-sm object-cover object-[center_35%]" />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">
+            <Image
+              src="/charmistry-logo.png"
+              alt={cfg.brandName}
+              width={750}
+              height={750}
+              className="h-14 w-36 object-cover object-[center_45%]"
+            />
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#faf6f0]/65">
               {cfg.tagline ? `${cfg.tagline} ` : ''}
               {cfg.description}
             </p>
             {social.length > 0 && (
-              <div className="mt-7 flex gap-3">
+              <div className="mt-7 flex gap-2.5">
                 {social.map(s => (
                   <a
                     key={s.label}
@@ -52,7 +57,7 @@ export default async function StoreFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.label}
-                    className="grid h-11 w-11 place-items-center rounded-full border border-white/20 text-white/75 transition-all hover:-translate-y-1 hover:border-gilt hover:text-gilt"
+                    className="grid h-10 w-10 place-items-center rounded-full border border-[#efd0a1]/25 text-[#faf6f0]/80 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#efd0a1] hover:bg-[#164853] hover:text-[#efd0a1]"
                   >
                     {s.icon}
                   </a>
@@ -62,7 +67,7 @@ export default async function StoreFooter() {
           </div>
 
           <nav aria-label="Shop">
-            <h3 className="mb-5 text-[11px] font-bold uppercase tracking-[0.3em] text-gilt">Shop</h3>
+            <h3 className="mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#efd0a1]/85">Shop</h3>
             <ul className="space-y-3">
               {cfg.shopLinks.map(item => (
                 <li key={`${item.href}-${item.label}`}>
@@ -75,7 +80,7 @@ export default async function StoreFooter() {
           </nav>
 
           <nav aria-label="Help">
-            <h3 className="mb-5 text-[11px] font-bold uppercase tracking-[0.3em] text-gilt">Help</h3>
+            <h3 className="mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#efd0a1]/85">Help</h3>
             <ul className="space-y-3">
               {cfg.helpLinks.map(item => (
                 <li key={`${item.href}-${item.label}`}>
@@ -88,22 +93,22 @@ export default async function StoreFooter() {
           </nav>
 
           <div>
-            <h3 className="mb-5 text-[11px] font-bold uppercase tracking-[0.3em] text-gilt">Get in touch</h3>
-            <ul className="space-y-3.5 text-sm text-white/65">
+            <h3 className="mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#efd0a1]/85">Get in touch</h3>
+            <ul className="space-y-3 text-sm text-[#faf6f0]/70">
               {cfg.location && <li>{cfg.location}</li>}
               {cfg.supportHours && <li>{cfg.supportHours}</li>}
               {cfg.email && (
                 <li className="flex items-center gap-2.5">
-                  <Mail className="h-4 w-4 shrink-0 text-gilt" />
-                  <a href={`mailto:${cfg.email}`} className="transition-colors hover:text-white">
+                  <Mail className="h-4 w-4 shrink-0 text-[#c59f67]" />
+                  <a href={`mailto:${cfg.email}`} className="transition-colors hover:text-[#efd0a1]">
                     {cfg.email}
                   </a>
                 </li>
               )}
               {cfg.phone && (
                 <li className="flex items-center gap-2.5">
-                  <Phone className="h-4 w-4 shrink-0 text-gilt" />
-                  <a href={`tel:${cfg.phone.replace(/\s/g, '')}`} className="transition-colors hover:text-white">
+                  <Phone className="h-4 w-4 shrink-0 text-[#c59f67]" />
+                  <a href={`tel:${cfg.phone.replace(/\s/g, '')}`} className="transition-colors hover:text-[#efd0a1]">
                     {cfg.phone}
                   </a>
                 </li>
@@ -111,21 +116,26 @@ export default async function StoreFooter() {
             </ul>
             <a
               href="#top"
-              className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-xs font-bold uppercase tracking-widest text-white/80 transition-colors hover:border-gilt hover:text-gilt"
+              className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#efd0a1]/25 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#faf6f0]/85 transition-colors hover:border-[#efd0a1] hover:text-[#efd0a1]"
             >
               Back to top <ArrowUp className="h-3.5 w-3.5" />
             </a>
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-2 border-t border-white/10 py-6 text-xs text-white/45 sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-2 border-t border-[#efd0a1]/15 py-6 text-xs text-[#faf6f0]/50 sm:flex-row">
           <span>
             &copy; {new Date().getFullYear()} {cfg.brandName}. All rights reserved.{' '}
-            <a href="https://sajidahmedkasmani.vercel.app/" target="_blank" rel="noopener noreferrer">
+            <a
+              href="https://sajidahmedkasmani.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-[#efd0a1]"
+            >
               Developed by Sajid Ahmed Kasmani.
             </a>
           </span>
-          <Link href="/admin" className="transition-colors hover:text-white/80">
+          <Link href="/admin" className="transition-colors hover:text-[#efd0a1]">
             Admin
           </Link>
         </div>

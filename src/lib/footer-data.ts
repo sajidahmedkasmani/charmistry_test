@@ -23,7 +23,7 @@ export interface FooterConfig {
 }
 
 const DEFAULT_SHOP_LINKS: FooterLinkItem[] = [
-  { label: 'All jewelry', href: '/products' },
+  { label: 'All jewelry', href: '/shop' },
   { label: 'New arrivals', href: '/#new' },
   { label: 'Customize yourself', href: '/customize' },
 ];

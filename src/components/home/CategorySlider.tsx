@@ -15,12 +15,12 @@ export interface CategoryItem {
 }
 
 const ARCH_TINTS = [
-  'bg-blush',
-  'bg-sand',
-  'bg-[#e9e4dd]',
-  'bg-[#efe3cb]',
-  'bg-[#eadfd8]',
-  'bg-[#e5e0d2]',
+  'bg-[#f2ebe0]',
+  'bg-[#ebe2d4]',
+  'bg-[#efe7da]',
+  'bg-[#e6dccd]',
+  'bg-[#ede4d6]',
+  'bg-[#e8dfd0]',
 ];
 
 export default function CategorySlider({ categories }: { categories: CategoryItem[] }) {
@@ -65,11 +65,11 @@ export default function CategorySlider({ categories }: { categories: CategoryIte
               key={cat.id}
               className="w-[calc(50%-10px)] shrink-0 snap-start sm:w-[calc(33.333%-14px)] lg:w-[calc(16.666%-17px)]"
             >
-              <Link href={`/products?category=${encodeURIComponent(cat.slug)}`} className="group block text-center">
+              <Link href={`/shop?category=${encodeURIComponent(cat.slug)}`} className="group block text-center">
                 <div
-                  className={`card-img-zoom relative grid aspect-[3/4] place-items-center overflow-hidden rounded-t-full rounded-b-3xl transition-shadow duration-500 group-hover:shadow-[0_30px_60px_-25px_rgba(32,20,16,0.35)] ${ARCH_TINTS[i % ARCH_TINTS.length]}`}
+                  className={`card-img-zoom relative grid aspect-[3/4] place-items-center overflow-hidden rounded-t-full rounded-b-3xl ring-1 ring-[#103942]/10 transition-all duration-500 group-hover:ring-[#c59f67]/60 group-hover:shadow-[0_26px_54px_-28px_rgba(16,57,66,0.34)] ${ARCH_TINTS[i % ARCH_TINTS.length]}`}
                 >
-                  <span className="absolute left-1/2 top-5 z-10 -translate-x-1/2 font-serif text-sm italic text-ink/45">
+                  <span className="absolute left-1/2 top-5 z-10 -translate-x-1/2 font-serif text-xs italic text-[#103942]/50">
                     {String(i + 1).padStart(2, '0')}
                   </span>
 
@@ -78,19 +78,19 @@ export default function CategorySlider({ categories }: { categories: CategoryIte
                     <img
                       src={imgSrc}
                       alt={cat.name}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="scale-110 transition-transform duration-700 group-hover:-translate-y-2">
+                    <div className="scale-110 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5">
                       <CategoryArt slug={cat.slug} />
                     </div>
                   )}
                 </div>
 
-                <h3 className="mt-5 font-serif text-xl font-semibold text-ink transition-colors group-hover:text-wine">
+                <h3 className="mt-5 font-serif text-xl font-semibold text-[#103942] transition-colors group-hover:text-[#7f6037]">
                   {cat.name}
                 </h3>
-                <p className="text-xs text-ink/50">
+                <p className="mt-0.5 text-xs text-[#103942]/55">
                   {cat.count} piece{cat.count === 1 ? '' : 's'}
                 </p>
               </Link>
@@ -104,7 +104,7 @@ export default function CategorySlider({ categories }: { categories: CategoryIte
           type="button"
           onClick={() => slide(-1)}
           aria-label="Previous categories"
-          className="absolute -left-3 top-[38%] z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-ink/10 bg-white text-ink shadow-md transition hover:bg-ink hover:text-pearl"
+          className="absolute -left-3 top-[38%] z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-[#103942]/15 bg-[#faf6f0]/95 text-[#103942] shadow-md backdrop-blur transition hover:border-[#103942] hover:bg-[#103942] hover:text-[#efd0a1]"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -115,7 +115,7 @@ export default function CategorySlider({ categories }: { categories: CategoryIte
           type="button"
           onClick={() => slide(1)}
           aria-label="Next categories"
-          className="absolute -right-3 top-[38%] z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-ink/10 bg-white text-ink shadow-md transition hover:bg-ink hover:text-pearl"
+          className="absolute -right-3 top-[38%] z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-[#103942]/15 bg-[#faf6f0]/95 text-[#103942] shadow-md backdrop-blur transition hover:border-[#103942] hover:bg-[#103942] hover:text-[#efd0a1]"
         >
           <ChevronRight className="h-5 w-5" />
         </button>

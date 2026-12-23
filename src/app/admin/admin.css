@@ -130,7 +130,8 @@
 .adm .adm-btn:active { transform: scale(.97); }
 .adm .adm-btn:disabled { opacity: .5; pointer-events: none; }
 .adm .adm-btn-sm { min-height: 40px; padding: .45rem 1rem; font-size: 13px; }
-.adm .adm-btn-primary { background: linear-gradient(135deg, #ffe6ca, #ffd4a4 50%, #c7a47c); color: var(--a-gold-ink); }
+/* .adm .adm-btn-primary { background: linear-gradient(135deg, #ffe6ca, #ffd4a4 50%, #c7a47c); color: var(--a-gold-ink); } */
+.adm .adm-btn-primary { background: #103942; color: var(--a-gold-ink); }
 .adm .adm-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 30px -8px rgba(255, 212, 164, 0.55); }
 .adm .adm-btn-ghost { background: #ffffff; border: 1px solid var(--a-line); color: var(--a-text); }
 .adm .adm-btn-ghost:hover { background: #f2f7f4; border-color: rgba(47, 108, 92, .35); }

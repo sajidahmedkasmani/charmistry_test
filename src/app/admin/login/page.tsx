@@ -23,7 +23,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative grid min-h-[100svh] place-items-center overflow-hidden px-4 py-10">
+    <div className="bg-[#103942] relative grid min-h-svh place-items-center overflow-hidden px-4 py-10">
       <GoldDefs />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="floaty absolute left-[6%] top-[10%] w-24 sm:w-40" style={{ ['--t' as string]: '9s', ['--r' as string]: '-10deg' }}><GoldRing /></div>
@@ -51,7 +51,7 @@ export default function LoginPage() {
           </p>
         )}
 
-        <button disabled={loading} className="adm-btn adm-btn-primary mt-7 w-full !min-h-[52px] text-base">
+        <button disabled={loading} className="bg-[#103942] adm-btn adm-btn-primary mt-7 w-full !min-h-[52px] text-base">
           {loading ? 'Signing in…' : 'Sign in'}
         </button>
       </form>

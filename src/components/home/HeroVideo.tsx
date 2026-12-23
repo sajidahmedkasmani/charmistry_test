@@ -11,7 +11,6 @@ export default function HeroVideo({ sources, children }: { sources: string[]; ch
   const prevActive = useRef(-1);
   const multiple = sources.length > 1;
 
-  // Visitors who ask for reduced motion get a still frame; they can still press play.
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
   }, []);
@@ -31,7 +30,7 @@ export default function HeroVideo({ sources, children }: { sources: string[]; ch
   }, [active, paused]);
 
   return (
-    <section className="on-dark relative isolate overflow-hidden bg-ink min-h-[min(82svh,760px)] flex items-end">
+    <section className="on-dark relative isolate flex min-h-[min(84svh,780px)] items-end overflow-hidden bg-[#103942]">
       {sources.map((src, i) => (
         <video
           key={src}
@@ -53,13 +52,13 @@ export default function HeroVideo({ sources, children }: { sources: string[]; ch
         />
       ))}
 
-      {/* keeps white text readable on any footage */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1a0a0f]/80 via-[#1a0a0f]/40 to-[#1a0a0f]/5" />
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-[#1a0a0f]/60 to-transparent" />
+      {/* Deep logo-green scrim keeps cream/gold typography effortless to read */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0a242a]/88 via-[#103942]/50 to-transparent" />
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-2/5 bg-gradient-to-t from-[#0a242a]/75 via-[#0a242a]/25 to-transparent" />
 
-      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 pb-16 pt-28 sm:pb-20">{children}</div>
+      <div className="relative mx-auto w-full max-w-7xl px-4 pb-16 pt-28 sm:px-6 sm:pb-24">{children}</div>
 
-      <div className="absolute bottom-5 right-4 sm:right-6 flex items-center gap-3">
+      <div className="absolute bottom-6 right-4 flex items-center gap-3 sm:right-6">
         {multiple && (
           <div className="flex items-center gap-1.5">
             {sources.map((_, i) => (
@@ -69,7 +68,9 @@ export default function HeroVideo({ sources, children }: { sources: string[]; ch
                 onClick={() => setActive(i)}
                 aria-label={`Play video ${i + 1}`}
                 aria-current={i === active}
-                className={`h-1.5 rounded-full transition-all ${i === active ? 'w-6 bg-white' : 'w-1.5 bg-white/50 hover:bg-white/80'}`}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  i === active ? 'w-6 bg-[#efd0a1]' : 'w-1.5 bg-[#faf6f0]/45 hover:bg-[#faf6f0]/80'
+                }`}
               />
             ))}
           </div>
@@ -78,9 +79,9 @@ export default function HeroVideo({ sources, children }: { sources: string[]; ch
           type="button"
           onClick={() => setPaused(p => !p)}
           aria-label={paused ? 'Play background video' : 'Pause background video'}
-          className="grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/30 transition"
+          className="grid h-9 w-9 place-items-center rounded-full border border-[#faf6f0]/20 bg-[#103942]/60 text-[#faf6f0] backdrop-blur-md transition hover:border-[#efd0a1]/60 hover:bg-[#103942]/85"
         >
-          {paused ? <Play className="h-4 w-4 fill-current" /> : <Pause className="h-4 w-4 fill-current" />}
+          {paused ? <Play className="h-3.5 w-3.5 fill-current" /> : <Pause className="h-3.5 w-3.5 fill-current" />}
         </button>
       </div>
     </section>
