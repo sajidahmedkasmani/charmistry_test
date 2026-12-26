@@ -17,7 +17,7 @@ export default async function AdminDashboard() {
   const [[rev]]: any = await pool.query("SELECT COALESCE(SUM(total), 0) as s FROM orders WHERE status <> 'cancelled'");
   const [recent]: any = await pool.query(`
     SELECT o.*,
-      SUM(CASE WHEN oi.item_type IN ('custom_bracelet', 'custom_necklace') THEN 1 ELSE 0 END) AS custom_count
+      SUM(CASE WHEN oi.item_type LIKE 'custom_%' AND oi.item_type != 'custom_locket' THEN 1 ELSE 0 END) AS custom_count
     FROM orders o
     LEFT JOIN order_items oi ON oi.order_id = o.id
     GROUP BY o.id

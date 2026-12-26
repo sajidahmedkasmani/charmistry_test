@@ -98,6 +98,14 @@ export async function saveProduct(formData: FormData) {
     description: String(formData.get('description') ?? ''),
     price: Number(formData.get('price')) || 0,
     image_url: String(formData.get('image_url') ?? '') || null,
+    image_urls: (() => {
+      try {
+        const value = JSON.parse(String(formData.get('image_urls') ?? '[]'));
+        return JSON.stringify(Array.isArray(value) ? value.filter((url): url is string => typeof url === 'string' && url.trim().length > 0).slice(0, 3) : []);
+      } catch {
+        return JSON.stringify([]);
+      }
+    })(),
     material: String(formData.get('material') ?? '') || null,
     plating: String(formData.get('plating') ?? '') || null,
     is_featured: formData.get('is_featured') ? 1 : 0,
@@ -106,12 +114,12 @@ export async function saveProduct(formData: FormData) {
 
   if (id) {
     await pool.query(
-      `UPDATE products SET category_id=?, name=?, slug=?, description=?, price=?, image_url=?, material=?, plating=?, is_featured=?, is_active=? WHERE id=?`,
+      `UPDATE products SET category_id=?, name=?, slug=?, description=?, price=?, image_url=?, image_urls=?, material=?, plating=?, is_featured=?, is_active=? WHERE id=?`,
       [...Object.values(data), id]
     );
   } else {
     await pool.query(
-      `INSERT INTO products (category_id, name, slug, description, price, image_url, material, plating, is_featured, is_active) VALUES (?,?,?,?,?,?,?,?,?,?)`,
+      `INSERT INTO products (category_id, name, slug, description, price, image_url, image_urls, material, plating, is_featured, is_active) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
       Object.values(data)
     );
   }

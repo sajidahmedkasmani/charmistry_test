@@ -181,10 +181,10 @@ export default function CheckoutPage() {
               <div className="space-y-4">
                 {cart.map(c => (
                   <div key={c.id} className="border-b border-[#f0e3d6] pb-4 last:border-0 last:pb-0">
-                    {(c.type === 'custom_bracelet' || c.type === 'custom_necklace') && (
+                    {c.type.startsWith('custom_') && c.type !== 'custom_locket' && (
                       <div className="mb-3">
                         <BraceletPreview
-                          variant={c.type === 'custom_necklace' ? 'necklace' : 'bracelet'}
+                          variant={c.jewelryType || (c.type === 'custom_necklace' ? 'necklace' : 'bracelet')}
                           colorHex={c.chainColorHex || '#d4af37'}
                           designStyle={c.chainDesign || 'cable'}
                           imageUrl={c.chainImageUrl}
@@ -198,7 +198,7 @@ export default function CheckoutPage() {
                     <div className="flex justify-between items-start gap-2 text-sm">
                       <div>
                         <p className="font-bold text-[#103942]">{c.name}</p>
-                        {c.type === 'custom_bracelet' || c.type === 'custom_necklace' ? (
+                        {c.type.startsWith('custom_') && c.type !== 'custom_locket' ? (
                           <p className="text-xs text-[#6f575c]">
                             {c.chainColor} · {c.sizeLabel || `Size ${c.size || 'M'}`} · {(c.placedCharms?.length ?? c.charms?.length ?? 0)} charms
                           </p>

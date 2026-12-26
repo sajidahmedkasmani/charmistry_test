@@ -95,10 +95,10 @@ export default function CartPage() {
                   key={c.id}
                   className="rounded-3xl border border-[#e7d8c9] bg-white p-5 shadow-sm"
                 >
-                  {c.type === 'custom_bracelet' || c.type === 'custom_necklace' ? (
+                  {c.type.startsWith('custom_') && c.type !== 'custom_locket' ? (
                     <div className="grid sm:grid-cols-[190px_1fr] gap-5 items-center">
                       <BraceletPreview
-                        variant={c.type === 'custom_necklace' ? 'necklace' : 'bracelet'}
+                        variant={c.jewelryType || (c.type === 'custom_necklace' ? 'necklace' : 'bracelet')}
                         colorHex={c.chainColorHex || '#d4af37'}
                         designStyle={c.chainDesign || 'cable'}
                         imageUrl={c.chainImageUrl}
@@ -111,7 +111,7 @@ export default function CartPage() {
                         <div className="flex items-start justify-between gap-3">
                           <div>
                             <span className="inline-flex items-center gap-1 rounded-full bg-[#103942]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#103942]">
-                              {c.type === 'custom_necklace' ? 'Custom Necklace' : 'Custom Bracelet'}
+                              {`Custom ${(c.jewelryType || (c.type === 'custom_necklace' ? 'necklace' : 'bracelet')).replaceAll('_', ' ')}`}
                             </span>
                             <h2 className="font-serif text-xl font-bold text-[#103942] mt-1">
                               {c.chainName || c.name}

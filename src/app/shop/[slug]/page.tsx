@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, ShieldCheck, Truck, Sparkles } from 'lucide-react';
 import { getProductBySlug, getRelatedProducts } from '@/lib/data';
 import { formatPKR } from '@/lib/bracelet-config';
-import ProductVisual from '@/components/ProductVisual';
+import ProductImageGallery from '@/components/ProductImageGallery';
 import ProductDetailClient from '@/components/ProductDetailClient';
 
 export const dynamic = 'force-dynamic';
@@ -28,7 +28,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <div className="mt-6 grid lg:grid-cols-2 gap-10 items-start">
           {/* Visual */}
           <div className="aspect-square rounded-[32px] border border-[#e7d8c9] bg-white overflow-hidden shadow-sm">
-            <ProductVisual product={product} size="lg" />
+            <ProductImageGallery product={product} />
           </div>
 
           {/* Info */}

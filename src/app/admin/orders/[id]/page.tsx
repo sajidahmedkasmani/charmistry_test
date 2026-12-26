@@ -86,8 +86,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               ? custom.placedCharms
               : (custom?.charms ?? []).map(k => ({ svg_key: k, name: k, emoji: null, price: 0, a: 1.57 }));
 
-          const isCustomPiece = item.item_type === 'custom_bracelet' || item.item_type === 'custom_necklace';
-          const isNecklace = item.item_type === 'custom_necklace' || custom?.jewelryType === 'necklace';
+          const isCustomPiece = item.item_type.startsWith('custom_') && item.item_type !== 'custom_locket';
+          const jewelryType = custom?.jewelryType ?? (item.item_type === 'custom_necklace' ? 'necklace' : 'bracelet');
 
           return (
             <Glass key={item.id} className="p-5 sm:p-6" delay={0.12}>
@@ -96,7 +96,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-lg font-bold">{item.name}</span>
                     {isCustomPiece && (
-                      <Chip tone="gold">{isNecklace ? 'Custom necklace' : 'Custom bracelet'}</Chip>
+                      <Chip tone="gold">Custom {jewelryType.replaceAll('_', ' ')}</Chip>
                     )}
                   </div>
                   <p className="adm-dim mt-0.5 text-xs">Quantity {item.quantity ?? 1}</p>
@@ -110,7 +110,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                     <p className="adm-dim mb-2 text-xs font-bold">Exact layout built by the customer</p>
                     <div className="overflow-hidden rounded-2xl bg-[#fbf5ee] p-2">
                       <BraceletPreview
-                        variant={isNecklace ? 'necklace' : 'bracelet'}
+                        variant={jewelryType}
                         colorHex={custom.chainColorHex || '#d4af37'}
                         designStyle={custom.chainDesign || 'cable'}
                         imageUrl={custom.chainImageUrl}

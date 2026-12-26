@@ -16,6 +16,7 @@ export type Product = {
   compare_price: number | null;
   stock: number;
   image_url: string | null;
+  image_urls?: string[] | string | null;
   material: string | null;
   plating: string | null;
   is_featured: number;
@@ -48,7 +49,7 @@ export type Chain = {
   description: string | null;
 };
 
-export type JewelryMode = 'bracelet' | 'necklace';
+export type JewelryMode = 'bracelet' | 'necklace' | 'bag_charm' | 'heart_phone_charm' | 'safety_pin_charm';
 
 export type BraceletSizeCode = 'S' | 'M' | 'L';
 

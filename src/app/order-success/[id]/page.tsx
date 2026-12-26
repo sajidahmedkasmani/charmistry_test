@@ -86,10 +86,10 @@ export default async function OrderSuccess({
                     <span className="font-bold text-sm text-[#103942]">{formatPKR(item.price)}</span>
                   </div>
 
-                  {(item.item_type === 'custom_bracelet' || item.item_type === 'custom_necklace') && custom && (
+                  {item.item_type.startsWith('custom_') && item.item_type !== 'custom_locket' && custom && (
                     <div className="mt-3 max-w-sm">
                       <BraceletPreview
-                        variant={item.item_type === 'custom_necklace' ? 'necklace' : 'bracelet'}
+                        variant={custom.jewelryType || (item.item_type === 'custom_necklace' ? 'necklace' : 'bracelet')}
                         colorHex={custom.chainColorHex || '#d4af37'}
                         designStyle={custom.chainDesign || 'cable'}
                         imageUrl={custom.chainImageUrl}

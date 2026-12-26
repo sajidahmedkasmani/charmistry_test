@@ -269,6 +269,26 @@ export default async function CharmBarPage() {
       </section>
 
       {/* BOTTOM TRUST SECTION */}
+      <section className="px-4 pb-20 sm:px-6">
+        <div className="mx-auto max-w-7xl">
+          <p className="text-center text-[10px] font-bold uppercase tracking-[0.3em] text-[#a17b42]">More ways to make it yours</p>
+          <h2 className="mt-3 text-center font-serif text-3xl text-[#211b16]">Small charms, personal details</h2>
+          <div className="mt-7 grid gap-4 sm:grid-cols-3">
+            {[
+              ['Bag Charm', 'A custom detail for your favourite bag.', '/customize/bag-charm'],
+              ['Heart Phone Charm', 'Carry a little personality with you.', '/customize/heart-phone-charm'],
+              ['Safety Pin Charm', 'A playful pin with your chosen charms.', '/customize/safety-pin-charm'],
+            ].map(([title, copy, href]) => <Link key={href} href={href} className="group rounded-3xl border border-[#e8dfd2] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+              <Sparkles className="h-5 w-5 text-[#a17b42]" />
+              <h3 className="mt-4 font-serif text-2xl">{title}</h3>
+              <p className="mt-2 text-sm leading-6 text-[#786f65]">{copy}</p>
+              <span className="mt-5 inline-flex text-xs font-bold uppercase tracking-wider text-[#a17b42]">Start designing ↗</span>
+            </Link>)}
+          </div>
+        </div>
+      </section>
+
+      {/* BOTTOM TRUST SECTION */}
       <section className="border-t border-[#e8dfd2] bg-[#eee8de] px-5 py-14 sm:py-20">
         <div className="mx-auto grid max-w-6xl gap-10 text-center sm:grid-cols-3 sm:gap-6">
 

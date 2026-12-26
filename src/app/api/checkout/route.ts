@@ -7,7 +7,7 @@ import { isSavedChainArtworkUrl } from '@/lib/chain-artwork';
 
 type IncomingItem = {
   productId?: number | null;
-  type?: 'product' | 'custom_bracelet' | 'custom_necklace' | 'custom_locket';
+  type?: 'product' | 'custom_bracelet' | 'custom_necklace' | 'custom_bag_charm' | 'custom_heart_phone_charm' | 'custom_safety_pin_charm' | 'custom_locket';
   jewelryType?: JewelryMode;
   name: string;
   total: number;
@@ -58,8 +58,12 @@ export async function POST(req: NextRequest) {
     const orderId = orderResult.insertId;
 
     for (const it of items) {
-      const isCustomPiece = it.type === 'custom_bracelet' || it.type === 'custom_necklace';
-      const jewelryType: JewelryMode = it.type === 'custom_necklace' ? 'necklace' : 'bracelet';
+      const customTypes: Record<string, JewelryMode> = {
+        custom_bracelet: 'bracelet', custom_necklace: 'necklace', custom_bag_charm: 'bag_charm',
+        custom_heart_phone_charm: 'heart_phone_charm', custom_safety_pin_charm: 'safety_pin_charm',
+      };
+      const jewelryType = customTypes[it.type ?? ''] ?? 'bracelet';
+      const isCustomPiece = typeof it.type === 'string' && it.type in customTypes;
       const customData = isCustomPiece
         ? JSON.stringify({
             jewelryType,

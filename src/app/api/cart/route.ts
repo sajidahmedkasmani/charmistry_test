@@ -3,7 +3,7 @@ import type { BraceletSizeCode, JewelryMode, PlacedCharmData } from '@/lib/types
 
 export type CartItem = {
   id: string;
-  type: 'product' | 'custom_bracelet' | 'custom_necklace' | 'custom_locket';
+  type: 'product' | 'custom_bracelet' | 'custom_necklace' | 'custom_bag_charm' | 'custom_heart_phone_charm' | 'custom_safety_pin_charm' | 'custom_locket';
   jewelryType?: JewelryMode;
   name: string;
   total: number;

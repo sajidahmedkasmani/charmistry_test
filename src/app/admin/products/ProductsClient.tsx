@@ -14,46 +14,53 @@ export default function ProductsClient({
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any | null>(null);
-  const [imageUrl, setImageUrl] = useState('');
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
   const [query, setQuery] = useState('');
   const [catFilter, setCatFilter] = useState('all');
 
   const openModal = (product: any = null) => {
     setEditingProduct(product);
-    setImageUrl(product?.image_url || '');
+    let savedImages = product?.image_urls;
+    if (typeof savedImages === 'string') {
+      try { savedImages = JSON.parse(savedImages); } catch { savedImages = []; }
+    }
+    setImageUrls(Array.isArray(savedImages) && savedImages.length ? savedImages.slice(0, 3) : product?.image_url ? [product.image_url] : []);
     setIsModalOpen(true);
   };
 
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingProduct(null);
-    setImageUrl('');
+    setImageUrls([]);
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files ?? []);
+    if (!files.length) return;
+    const remaining = 3 - imageUrls.length;
+    if (remaining <= 0) {
+      alert('You can add up to 3 product images.');
+      e.target.value = '';
+      return;
+    }
+    if (files.length > remaining) alert(`Only ${remaining} more image${remaining === 1 ? '' : 's'} can be added. The first ${remaining} will be uploaded.`);
 
     setUploading(true);
-    const formData = new FormData();
-    formData.append('file', file);
-
     try {
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-      const data = await res.json();
-      if (data.url) {
-        setImageUrl(data.url);
-      } else {
-        alert('Image upload failed!');
+      for (const file of files.slice(0, remaining)) {
+        const formData = new FormData();
+        formData.append('file', file);
+        const res = await fetch('/api/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.url) setImageUrls(current => [...current, data.url].slice(0, 3));
+        else alert(`Could not upload ${file.name}.`);
       }
-    } catch (err) {
-      alert('Error uploading image');
+    } catch {
+      alert('Error uploading product images.');
     } finally {
       setUploading(false);
+      e.target.value = '';
     }
   };
 
@@ -179,19 +186,20 @@ export default function ProductsClient({
               className="space-y-5"
             >
               {editingProduct && <input type="hidden" name="id" value={editingProduct.id} />}
-              <input type="hidden" name="image_url" value={imageUrl} />
+              <input type="hidden" name="image_url" value={imageUrls[0] || ''} />
+              <input type="hidden" name="image_urls" value={JSON.stringify(imageUrls)} />
 
               <div>
-                <span className="adm-label">Product image</span>
-                <div className="flex items-center gap-4">
-                  {imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={imageUrl} alt="Preview" className="h-24 w-24 rounded-2xl border border-white/10 object-cover" />
-                  ) : (
-                    <div className="adm-dim grid h-24 w-24 place-items-center rounded-2xl border-2 border-dashed border-white/20">
-                      <ImageIcon className="h-6 w-6" />
+                <span className="adm-label">Product images <span className="adm-dim">({imageUrls.length}/3)</span></span>
+                <div className="flex flex-wrap items-center gap-3">
+                  {imageUrls.map((url, index) => (
+                    <div key={`${url}-${index}`} className="relative">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={url} alt={`Product image ${index + 1}`} className="h-20 w-20 rounded-2xl border border-white/10 object-cover" />
+                      <button type="button" onClick={() => setImageUrls(current => current.filter((_, i) => i !== index))} className="adm-icon adm-icon-danger absolute -right-2 -top-2 !h-7 !w-7" aria-label={`Remove image ${index + 1}`}><X className="h-3.5 w-3.5" /></button>
                     </div>
-                  )}
+                  ))}
+                  {imageUrls.length === 0 && <div className="adm-dim grid h-20 w-20 place-items-center rounded-2xl border-2 border-dashed border-white/20"><ImageIcon className="h-6 w-6" /></div>}
                   <label className="adm-btn adm-btn-ghost adm-btn-sm cursor-pointer">
                     {uploading ? (
                       <>
@@ -199,12 +207,13 @@ export default function ProductsClient({
                       </>
                     ) : (
                       <>
-                        <Upload className="h-4 w-4" /> {imageUrl ? 'Replace image' : 'Choose image'}
+                        <Upload className="h-4 w-4" /> Add image
                       </>
                     )}
-                    <input type="file" accept="image/*" onChange={handleFileUpload} disabled={uploading} className="sr-only" />
+                    <input type="file" accept="image/*" multiple onChange={handleFileUpload} disabled={uploading || imageUrls.length >= 3} className="sr-only" />
                   </label>
                 </div>
+                <p className="adm-dim mt-2 text-xs">Add up to three images. The first image is used as the main product photo.</p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">

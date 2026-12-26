@@ -29,7 +29,8 @@ export default function CharmBar({
 }) {
   const router = useRouter();
   const isNecklace = mode === 'necklace';
-  const pieceLabel = isNecklace ? 'necklace' : 'bracelet';
+  const pieceLabel = mode.replaceAll('_', ' ');
+  const customType = `custom_${mode}` as const;
   const sizeCatalog = useMemo(() => getSizeCatalog(mode), [mode]);
 
   const [chainId, setChainId] = useState<number | undefined>(() => {
@@ -150,7 +151,7 @@ export default function CharmBar({
   const addCharmByClick = useCallback(
     (svgKey: string) => {
       if (placed.length >= MAX_CHARMS) {
-        showToast(`${isNecklace ? 'Necklace' : 'Bracelet'} is full — max 9 charms`);
+        showToast(`${pieceLabel} is full — max 9 charms`);
         return;
       }
       setPlaced(prev => {
@@ -159,7 +160,7 @@ export default function CharmBar({
         return [...prev, { uid: ++uidRef.current, id: svgKey, a, fresh: true }];
       });
     },
-    [placed.length, findOpenAngle, showToast, isNecklace]
+    [placed.length, findOpenAngle, showToast, pieceLabel]
   );
 
   const inStage = (clientX: number, clientY: number) => {
@@ -204,7 +205,7 @@ export default function CharmBar({
 
       if (isIn && stageRef.current) {
         if (!drag.moved && placed.length >= MAX_CHARMS) {
-          showToast(`${isNecklace ? 'Necklace' : 'Bracelet'} is full — max 9 charms`);
+          showToast(`${pieceLabel} is full — max 9 charms`);
           setDrag(null);
           return;
         }
@@ -232,7 +233,7 @@ export default function CharmBar({
       window.removeEventListener('pointermove', mv);
       window.removeEventListener('pointerup', up);
     };
-  }, [drag, placed, geom, isNecklace, addCharmByClick, findOpenAngle, showToast]);
+  }, [drag, placed, geom, isNecklace, pieceLabel, addCharmByClick, findOpenAngle, showToast]);
 
   const evenlySpace = () => {
     if (placed.length === 0) return;
@@ -294,11 +295,9 @@ export default function CharmBar({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           item: {
-            type: isNecklace ? 'custom_necklace' : 'custom_bracelet',
+            type: customType,
             jewelryType: mode,
-            name: isNecklace
-              ? `Custom ${selectedChain.name} Necklace (${selectedChain.color_name} · ${sizeInfo.cm})`
-              : `Custom ${selectedChain.name} (${selectedChain.color_name} · Size ${size})`,
+            name: `Custom ${pieceLabel} — ${selectedChain.name} (${selectedChain.color_name} · ${sizeInfo.cm})`,
             total: price(),
             chainId: selectedChain.id,
             chainName: selectedChain.name,
@@ -656,7 +655,7 @@ export default function CharmBar({
                     Step 02 · Fit
                   </span>
                   <h4 className="font-serif text-lg font-semibold text-[#103942]">
-                    {isNecklace ? 'Select Chain Length' : 'Select Wrist Size'}
+                    {isNecklace ? 'Select Chain Length' : mode === 'bracelet' ? 'Select Wrist Size' : `Select ${pieceLabel} Size`}
                   </h4>
                 </div>
                 <span className="inline-flex items-center gap-1 text-[11px] text-[#6f575c]">
@@ -762,7 +761,7 @@ export default function CharmBar({
                 Charmistry Atelier Slip
               </span>
               <h3 className="font-serif text-2xl font-bold mt-1">
-                {isNecklace ? 'Your Custom Necklace' : 'Your Custom Bracelet'}
+                Your Custom {pieceLabel.replace(/\b\w/g, letter => letter.toUpperCase())}
               </h3>
               <p className="text-xs text-[#6f575c] mt-0.5">
                 {selectedChain.name} · {selectedChain.color_name} · Size {size} ({sizeInfo.cm})
