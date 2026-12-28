@@ -136,7 +136,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                         </div>
                       </div>
                       <div className={spec}>
-                        <span className={specLabel}>{isNecklace ? 'Necklace length' : 'Wrist size'}</span>
+                        <span className={specLabel}>{jewelryType === 'necklace' ? 'Necklace length' : jewelryType === 'bracelet' ? 'Wrist size' : 'Charm size'}</span>
                         <span className="text-sm font-bold">{custom.sizeLabel || custom.size || 'M'}</span>
                       </div>
                     </div>

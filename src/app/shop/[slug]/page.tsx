@@ -103,7 +103,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   className="group rounded-3xl border border-[#e7d8c9] bg-white p-3.5 hover:-translate-y-1 transition"
                 >
                   <div className="aspect-square rounded-2xl overflow-hidden">
-                    <ProductVisual product={r} />
+                    <ProductImageGallery product={r} />
                   </div>
                   <h3 className="font-serif text-base font-bold text-[#103942] mt-2.5 group-hover:text-[#103942] line-clamp-1">
                     {r.name}
